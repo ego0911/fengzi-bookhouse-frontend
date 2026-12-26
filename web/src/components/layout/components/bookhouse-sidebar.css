@@ -1,0 +1,109 @@
+.bh-desk {
+  background-color: var(--bh-paper);
+  background-image:
+    radial-gradient(
+      color-mix(in srgb, var(--bh-accent) 10%, transparent) 0.75px,
+      transparent 1px
+    ),
+    radial-gradient(
+      ellipse at 5% 0%,
+      color-mix(in srgb, var(--bh-panel) 77%, transparent),
+      transparent 65%
+    );
+  background-size:
+    16px 16px,
+    cover;
+}
+
+.bh-sidebar {
+  --sidebar-accent: color-mix(in srgb, var(--bh-accent) 12%, var(--bh-panel));
+  --sidebar-accent-foreground: var(--bh-accent);
+  background: linear-gradient(165deg, var(--sidebar) 25%, var(--bh-paper));
+  border-radius: inherit;
+  color: var(--bh-ink);
+}
+
+.bh-sidebar [data-sidebar='group-label'] {
+  letter-spacing: 0.12em;
+  color: var(--bh-muted);
+  font-size: 0.75rem;
+}
+
+.bh-sidebar [data-sidebar='group'] + [data-sidebar='group'] {
+  margin-block-start: 0.5rem;
+  padding-block-start: 0.5rem;
+}
+
+.bh-sidebar [data-sidebar='group'] + [data-sidebar='group']::before {
+  content: '';
+  position: absolute;
+  inset: 0 0.875rem auto;
+  border-block-start: 1px dashed var(--bh-line);
+}
+
+.bh-sidebar [data-sidebar='menu-button'] {
+  position: relative;
+  height: clamp(2.25rem, 4.8svh, 2.625rem);
+  gap: 0.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.7rem;
+}
+
+.bh-sidebar [data-sidebar='menu-button'] > svg:first-child {
+  color: var(--bh-muted);
+  stroke-width: 1.75;
+}
+
+.bh-sidebar
+  [data-sidebar='menu-button']:is([data-active], :hover)
+  > svg:first-child {
+  color: var(--bh-accent);
+}
+
+.bh-sidebar
+  :is(
+    [data-sidebar='menu-button'],
+    [data-sidebar='menu-sub-button']
+  )[data-active] {
+  color: var(--bh-accent);
+  font-weight: 600;
+  background-color: var(--sidebar-accent);
+}
+
+.bh-sidebar a[data-sidebar='menu-button'][data-active] {
+  padding-inline-end: 1.8rem;
+}
+
+.bh-sidebar a[data-sidebar='menu-button'][data-active]::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0.7rem;
+  width: 0.65rem;
+  height: 1.1rem;
+  background: linear-gradient(
+    90deg,
+    var(--bh-accent),
+    color-mix(in srgb, var(--bh-accent), var(--bh-panel) 30%) 45%,
+    var(--bh-accent)
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+}
+
+[data-collapsible='icon'] .bh-sidebar a[data-sidebar='menu-button']::after {
+  display: none;
+}
+
+/* The original illustrations place the cat and the books in the lower right. */
+.bh-reading-cat {
+  aspect-ratio: 5 / 4;
+  background: url('../../bookhouse/scene.png') 97% bottom / 338% auto no-repeat;
+  mask-image: linear-gradient(transparent, black 30%);
+}
+
+.dark .bh-reading-cat {
+  background-image: url('../../bookhouse/night.png');
+  background-position: right 85.6%;
+  background-size: 270% auto;
+  mask-image: linear-gradient(transparent, black 16%);
+}

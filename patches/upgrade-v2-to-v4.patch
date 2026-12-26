@@ -1,0 +1,480 @@
+diff --git a/web/public/bookhouse-calico-v3.svg b/web/public/bookhouse-calico-v3.svg
+new file mode 100644
+index 0000000000000000000000000000000000000000..9d23ed24e1bcb2566acb843115a5c8cd72297748
+--- /dev/null
++++ b/web/public/bookhouse-calico-v3.svg
+@@ -0,0 +1,44 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
++  <title>风子的书屋 · 三花读书</title>
++  <style>
++    .rim { stroke: #593729 }
++    .leather { fill: #a94f36 }
++    .star { fill: #c86529 }
++    .awake { display: none }
++    @media (prefers-color-scheme: dark) {
++      .rim { stroke: #ffe4ba }
++      .leather { fill: #bc643b }
++      .star { fill: #ffd58d }
++      .asleep { display: none }
++      .awake { display: inline }
++    }
++    @media (max-width: 23px) {
++      .fine { display: none }
++    }
++  </style>
++  <g stroke="#462b23" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
++    <path class="rim" stroke-width="6" fill="#fff5dd" d="M12 48Q8 40 16 31L14 11Q14 6 19 8L35 18Q45 14 57 17L72 7Q77 4 77 10L76 29Q86 39 82 48H87V52L91 53V78Q81 77 72 78V89L67 85L63 90V79Q57 81 51 84H44Q29 76 5 78V53L9 52V48Z"/>
++    <path class="leather" d="M5 53Q27 48 48 58Q70 48 91 53V78Q68 75 51 84H44Q29 76 5 78Z"/>
++    <path fill="#ffdfad" d="M10 54V72Q31 71 48 80Q65 71 86 72V54Z"/>
++    <path fill="#fff8df" d="M9 48Q29 45 48 55Q67 45 87 48V66Q68 63 48 75Q28 63 9 66Z"/>
++    <path d="M48 60V74"/>
++    <path class="fine" stroke="#ca9e70" stroke-width="2" fill="none" d="M14 61Q28 60 40 66M56 66Q67 61 82 61"/>
++    <path fill="#d9623c" stroke-width="2.7" d="M63 68L72 66V89L67 85L63 90Z"/>
++    <path fill="#fff9ea" stroke="none" d="M16 31L14 11Q14 6 19 8L35 18Q45 14 57 17L72 7Q77 4 77 10L76 29C90 45 81 59 47 59S4 49 16 31Z"/>
++    <path fill="#ed9549" stroke="none" d="M16 31L14 11Q14 6 19 8L35 18L45 16C43 29 34 35 26 35Q20 35 13 42Q12 36 16 31Z"/>
++    <path fill="#534c50" stroke="none" d="M51 16L57 17L72 7Q77 4 77 10L76 29Q83 37 82 43Q75 35 67 35Q56 33 51 16Z"/>
++    <path fill="none" d="M16 31L14 11Q14 6 19 8L35 18Q45 14 57 17L72 7Q77 4 77 10L76 29C90 45 81 59 47 59S4 49 16 31Z"/>
++    <path fill="#ffbc98" stroke="none" d="M20 16L29 22L21 27ZM71 15L63 21L71 26Z"/>
++    <path class="fine" stroke="#ec9b78" stroke-width="5.5" d="M21 46L25 46M69 46L73 46"/>
++    <path class="asleep" fill="none" stroke-width="4.8" d="M25 39Q30 46 36 40M58 40Q64 46 69 39"/>
++    <g class="awake" stroke="none">
++      <path fill="#352728" d="M25 40a5.6 6.2 0 1 0 11.2 0a5.6 6.2 0 1 0-11.2 0M58 40a5.6 6.2 0 1 0 11.2 0a5.6 6.2 0 1 0-11.2 0"/>
++      <path fill="#fffefd" d="M27 38a2 2 0 1 0 4 0a2 2 0 1 0-4 0M60 38a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
++    </g>
++    <path fill="#462b23" stroke-width="2.5" d="M44.5 44H49.5L47 46.5Z"/>
++    <path class="fine" fill="none" stroke-width="2.7" d="M41 48Q44 52 47 47Q50 52 53 48"/>
++    <path fill="#fffaef" d="M17 53C17 44 34 44 34 55C34 64 16 62 17 53ZM60 55C60 44 77 44 77 53C78 62 60 64 60 55Z"/>
++    <path class="fine" fill="none" stroke-width="2" stroke="#a87454" d="M24 56V59M67 56V59"/>
++  </g>
++  <path class="star fine" d="M87 15Q88 23 95 24Q88 25 87 33Q86 25 79 24Q86 23 87 15Z"/>
++</svg>
+diff --git a/web/src/components/bookhouse/home-arrow.tsx b/web/src/components/bookhouse/home-arrow.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..440ef075b945ceb9aae53c7b6aa750ef1d0e1861
+--- /dev/null
++++ b/web/src/components/bookhouse/home-arrow.tsx
+@@ -0,0 +1,26 @@
++// SPDX-License-Identifier: AGPL-3.0-or-later
++import { ArrowLeft } from 'lucide-react'
++
++import { cn } from '@/lib/utils'
++
++/** Decorative part of the existing brand link. Keep a single tab stop. */
++export function HomeArrow({ compact = false }: { compact?: boolean }) {
++  return (
++    <span
++      data-slot='home-arrow'
++      aria-hidden='true'
++      className={cn(
++        'inline-flex shrink-0 items-center justify-center border border-[#785534]/25 bg-[#fffaf1] text-[#3d3026] shadow-sm transition-colors group-hover:bg-[#f7e3c7] group-active:bg-[#f1d6b5]',
++        'dark:border-white/20 dark:bg-[#364154] dark:text-[#fffaf0] dark:group-hover:bg-[#49576c] dark:group-active:bg-[#59687e]',
++        compact
++          ? 'size-8 rounded-[9px] sm:size-9 sm:rounded-[10px]'
++          : 'size-11 rounded-xl sm:size-12 sm:rounded-[13px]'
++      )}
++    >
++      <ArrowLeft
++        strokeWidth={1.7}
++        className={compact ? 'size-6' : 'size-7 sm:size-8'}
++      />
++    </span>
++  )
++}
+diff --git a/web/src/components/layout/__tests__/home-link.test.tsx b/web/src/components/layout/__tests__/home-link.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..e73588b1620a217e333503e086a286abf1219ed7
+--- /dev/null
++++ b/web/src/components/layout/__tests__/home-link.test.tsx
+@@ -0,0 +1,89 @@
++// SPDX-License-Identifier: AGPL-3.0-or-later
++import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
++import {
++  createMemoryHistory,
++  createRootRoute,
++  createRoute,
++  createRouter,
++  RouterProvider,
++} from '@tanstack/react-router'
++import { render, screen, within } from '@testing-library/react'
++import userEvent from '@testing-library/user-event'
++import { afterEach, expect, test } from 'vitest'
++
++import { ThemeProvider } from '@/context/theme-provider'
++import { STATUS_QUERY_KEY } from '@/lib/status-query'
++import { useSystemConfigStore } from '@/stores/system-config-store'
++
++import { PublicHeader } from '../components/public-header'
++import { SystemBrand } from '../components/system-brand'
++
++afterEach(() => {
++  useSystemConfigStore.setState(useSystemConfigStore.getInitialState(), true)
++  window.localStorage.clear()
++})
++
++async function showHeader(path: '/' | '/pricing' | '/dashboard') {
++  const client = new QueryClient({
++    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
++  })
++  client.setQueryData(STATUS_QUERY_KEY, { system_name: 'Bookhouse' })
++  client.setQueryData(['notice'], '')
++  useSystemConfigStore.getState().setConfig({ systemName: 'Bookhouse' })
++  useSystemConfigStore.setState({ loading: false })
++  const root = createRootRoute()
++  const publicPage = () => <PublicHeader showNotifications={false} />
++  const router = createRouter({
++    history: createMemoryHistory({ initialEntries: [path] }),
++    routeTree: root.addChildren([
++      createRoute({
++        getParentRoute: () => root,
++        path: '/',
++        component: publicPage,
++      }),
++      createRoute({
++        getParentRoute: () => root,
++        path: '/pricing',
++        component: publicPage,
++      }),
++      createRoute({
++        getParentRoute: () => root,
++        path: '/dashboard',
++        component: () => <SystemBrand variant='inline' />,
++      }),
++    ]),
++  })
++  await router.load()
++  render(
++    <QueryClientProvider client={client}>
++      <ThemeProvider>
++        <RouterProvider router={router} />
++      </ThemeProvider>
++    </QueryClientProvider>
++  )
++}
++
++test('the home page keeps the brand without a redundant return arrow', async () => {
++  await showHeader('/')
++  const brand = await screen.findByRole('link', { name: 'Bookhouse' })
++  expect(brand.querySelector('[data-slot="home-arrow"]')).toBeNull()
++})
++
++test.each(['/pricing', '/dashboard'] as const)(
++  'the arrow in the brand on %s navigates straight home without prior history',
++  async (path) => {
++    const user = userEvent.setup()
++    await showHeader(path)
++    const link = await screen.findByTitle('Go to home')
++    expect(link).toHaveAttribute('href', '/')
++    expect(within(link).getByText('Bookhouse')).toBeInTheDocument()
++    const arrow = link.querySelector<HTMLElement>('[data-slot="home-arrow"]')
++    expect(arrow).toBeVisible()
++    if (!arrow) throw new Error('Missing home arrow')
++    await user.click(arrow)
++    expect(
++      await screen.findByRole('link', { name: 'Bookhouse' })
++    ).toHaveAttribute('aria-current', 'page')
++    expect(screen.queryByTitle('Go to home')).toBeNull()
++  }
++)
+diff --git a/web/src/components/layout/components/app-header.tsx b/web/src/components/layout/components/app-header.tsx
+index 4126ba8adddfbb75baf791ba7e2925d6d2266a91..89d3b80eb6ed3b13ee054761400d48648489b8b9 100644
+--- a/web/src/components/layout/components/app-header.tsx
++++ b/web/src/components/layout/components/app-header.tsx
+@@ -124,7 +124,7 @@ export function AppHeader({
+       ) : null}
+ 
+       {rightContent ?? (
+-        <div className='ms-auto flex shrink-0 items-center gap-1 sm:gap-2'>
++        <div className='ms-auto flex shrink-0 items-center gap-1 max-[460px]:gap-0 sm:gap-2 max-[460px]:[&>button]:max-w-8 max-[360px]:[&>button]:max-w-7'>
+           {showTopNav && (
+             <div className='me-1 hidden lg:block'>
+               <TopNav links={links} />
+diff --git a/web/src/components/layout/components/public-header.tsx b/web/src/components/layout/components/public-header.tsx
+index 6e5fcd18159d0067624e64b6c6d1c26114b7c00e..9a4751a4e8f644878c39c747c6a2a26e7b53f24d 100644
+--- a/web/src/components/layout/components/public-header.tsx
++++ b/web/src/components/layout/components/public-header.tsx
+@@ -20,7 +20,9 @@ import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+ import { useCallback, useEffect, useState, type ReactNode } from 'react'
+ import { useTranslation } from 'react-i18next'
+ 
++import { BookMark } from '@/components/bookhouse/book-mark'
+ import { BookhouseSearch } from '@/components/bookhouse/bookhouse-search'
++import { HomeArrow } from '@/components/bookhouse/home-arrow'
+ import { Dialog } from '@/components/dialog'
+ import { LanguageSwitcher } from '@/components/language-switcher'
+ import { NotificationPopover } from '@/components/notification-popover'
+@@ -33,6 +35,7 @@ import { useNotifications } from '@/hooks/use-notifications'
+ import { useStatus } from '@/hooks/use-status'
+ import { useSystemConfig } from '@/hooks/use-system-config'
+ import { useTopNavLinks } from '@/hooks/use-top-nav-links'
++import { DEFAULT_LOGO } from '@/lib/constants'
+ import { cn } from '@/lib/utils'
+ import { useAuthStore } from '@/stores/auth-store'
+ 
+@@ -101,6 +104,7 @@ export function PublicHeader(props: PublicHeaderProps) {
+   const notifications = useNotifications()
+   const routerState = useRouterState()
+   const pathname = routerState.location.pathname
++  const showHomeArrow = homeUrl === '/' && pathname !== '/'
+ 
+   const user = auth.user
+   const isAuthenticated = !!user
+@@ -116,6 +120,9 @@ export function PublicHeader(props: PublicHeaderProps) {
+       className='size-full rounded-lg object-contain'
+     />
+   )
++  if (props.bookhouse && systemLogo === DEFAULT_LOGO) {
++    logoContent = <BookMark className='size-full' />
++  }
+   if (customLogo) logoContent = customLogo
+   if (loading) logoContent = <Skeleton className='size-full rounded-lg' />
+ 
+@@ -253,9 +260,16 @@ export function PublicHeader(props: PublicHeaderProps) {
+               <Link
+                 to={homeUrl}
+                 aria-label={displaySiteName}
+-                className='group flex min-w-0 items-center gap-2.5'
++                title={showHomeArrow ? t('Go to home') : undefined}
++                className='group focus-visible:ring-ring flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:ring-2'
+               >
+-                <div className='flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
++                {showHomeArrow && <HomeArrow compact />}
++                <div
++                  className={cn(
++                    'flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105',
++                    props.bookhouse && 'size-8 sm:size-9'
++                  )}
++                >
+                   {logoContent}
+                 </div>
+                 <span
+diff --git a/web/src/components/layout/components/system-brand.tsx b/web/src/components/layout/components/system-brand.tsx
+index 86112ba7d7823e2fe836fdc330db327b5915a109..035a1708789588764b018a5f3b0a1a335be3d50e 100644
+--- a/web/src/components/layout/components/system-brand.tsx
++++ b/web/src/components/layout/components/system-brand.tsx
+@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
+ import { Link } from '@tanstack/react-router'
+ import { useTranslation } from 'react-i18next'
+ 
++import { HomeArrow } from '@/components/bookhouse/home-arrow'
+ import {
+   SidebarMenu,
+   SidebarMenuButton,
+@@ -59,20 +60,24 @@ export function SystemBrand(props: SystemBrandProps) {
+     return (
+       <Link
+         to='/'
++        title={t('Go to home')}
+         aria-label={t('Go to home')}
+         className={cn(
+-          'text-foreground inline-flex h-7 min-w-0 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium transition-colors outline-none select-none',
+-          'hover:bg-accent focus-visible:ring-ring/40 focus-visible:ring-2'
++          'group text-foreground inline-flex h-10 min-w-0 items-center gap-1 rounded-lg text-sm font-medium outline-none select-none sm:gap-2',
++          'focus-visible:ring-ring focus-visible:ring-2'
+         )}
+       >
+-        <div className='flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-md'>
++        <HomeArrow compact />
++        <div className='flex size-6 shrink-0 items-center justify-center sm:size-7'>
+           <img
+             src={logo}
+             alt={t('Logo')}
+-            className='size-full rounded-md object-cover'
++            className='size-full rounded-md object-contain'
+           />
+         </div>
+-        <span className='max-w-[12rem] truncate'>{name}</span>
++        <span className='hidden max-w-[12rem] truncate @min-[8.5rem]/system-brand:inline'>
++          {name}
++        </span>
+       </Link>
+     )
+   }
+@@ -89,7 +94,7 @@ export function SystemBrand(props: SystemBrandProps) {
+             <img
+               src={logo}
+               alt={t('Logo')}
+-              className='size-full rounded-lg object-cover'
++              className='size-full rounded-lg object-contain'
+             />
+           </div>
+           <div className='grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden'>
+diff --git a/web/src/features/auth/__tests__/layout.test.tsx b/web/src/features/auth/__tests__/layout.test.tsx
+index 00ad4a3146364955a291d6c672865fcf1918e811..136a87c16325369d719923e95f7f28ab38180e1e 100644
+--- a/web/src/features/auth/__tests__/layout.test.tsx
++++ b/web/src/features/auth/__tests__/layout.test.tsx
+@@ -13,6 +13,7 @@ import { afterEach, expect, it, vi } from 'vitest'
+ 
+ import { ThemeProvider } from '@/context/theme-provider'
+ import { STATUS_QUERY_KEY } from '@/lib/status-query'
++import { useSystemConfigStore } from '@/stores/system-config-store'
+ 
+ import { SignIn } from '../sign-in'
+ import { SignUp } from '../sign-up'
+@@ -55,10 +56,35 @@ async function openAuthPage(
+ }
+ 
+ afterEach(() => {
++  useSystemConfigStore.setState(useSystemConfigStore.getInitialState(), true)
+   document.documentElement.classList.remove('dark', 'light')
+   localStorage.removeItem('auth-layout-test')
+ })
+ 
++it.each(['/sign-in', '/sign-up'] as const)(
++  'keeps the configured book and cat uncropped in the home link on %s',
++  async (path) => {
++    const logo = 'https://library.example/bookhouse-calico-v3.svg'
++    const systemName = 'Fengzi’s Bookhouse'
++    useSystemConfigStore.getState().setConfig({ logo, systemName })
++    useSystemConfigStore.setState({ loading: false, loadedLogoUrl: logo })
++    await openAuthPage(path)
++    const link = screen.getByRole('link', { name: systemName })
++    expect(link).toHaveAttribute('href', '/')
++    expect(link).toHaveAccessibleDescription('Go to home')
++    const arrow = link.querySelector('[data-slot="home-arrow"]')
++    expect(arrow).toBeVisible()
++    expect(arrow).toHaveAttribute('aria-hidden', 'true')
++    expect(arrow).toHaveClass('shrink-0')
++    const mark = link.querySelector('img')
++    expect(mark).toHaveAttribute('src', logo)
++    expect(mark).toHaveClass('object-contain', 'shrink-0')
++    expect(mark).not.toHaveClass('rounded-full')
++    await userEvent.setup().tab()
++    expect(link).toHaveFocus()
++  }
++)
++
+ it('lets the page grow when registration has verification, consent and long provider names', async () => {
+   const main = await openAuthPage('/sign-up', {
+     email_verification: true,
+diff --git a/web/src/features/auth/auth-layout.tsx b/web/src/features/auth/auth-layout.tsx
+index 5bd57dd9b1b1a84138df037b7b224587f0776958..a4586d16023b073428ff08358cdf1bf3a7656efb 100644
+--- a/web/src/features/auth/auth-layout.tsx
++++ b/web/src/features/auth/auth-layout.tsx
+@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
+ 
+ import { BookMark } from '@/components/bookhouse/book-mark'
+ import { BookhouseScene } from '@/components/bookhouse/bookhouse-scene'
++import { HomeArrow } from '@/components/bookhouse/home-arrow'
+ import { ThemeSwitch } from '@/components/theme-switch'
+ import { Card, CardContent } from '@/components/ui/card'
+ import { Skeleton } from '@/components/ui/skeleton'
+@@ -51,24 +52,30 @@ export function AuthLayout({ children }: AuthLayoutProps) {
+       <header className='absolute inset-x-0 top-0 flex items-center justify-between gap-3 px-4 py-3 sm:px-[3.35%] sm:py-5'>
+         <Link
+           to='/'
++          title={t('Go to home')}
+           aria-label={loading ? t('Go to home') : undefined}
+-          className='focus-visible:outline-ring flex min-w-0 items-center gap-2 rounded-full bg-(--bh-glass) py-1.5 ps-1.5 pe-4 shadow-sm transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2'
++          className='group focus-visible:outline-ring flex min-w-0 items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-3'
+         >
+-          {loading ? (
+-            <>
+-              <Skeleton className='size-8 rounded-full' />
+-              <Skeleton className='h-6 w-24' />
+-            </>
+-          ) : (
+-            <>
+-              <img
+-                src={logo}
+-                alt={t('Logo')}
+-                className='size-8 shrink-0 rounded-full object-cover'
+-              />
+-              <h1 className='truncate text-base font-semibold'>{systemName}</h1>
+-            </>
+-          )}
++          <HomeArrow />
++          <div className='flex min-w-0 items-center gap-2 rounded-full bg-(--bh-glass) py-1.5 ps-1.5 pe-4 shadow-sm'>
++            {loading ? (
++              <>
++                <Skeleton className='size-9 rounded-lg' />
++                <Skeleton className='h-6 w-24' />
++              </>
++            ) : (
++              <>
++                <img
++                  src={logo}
++                  alt=''
++                  className='size-9 shrink-0 rounded-lg object-contain'
++                />
++                <h1 className='truncate text-base font-semibold'>
++                  {systemName}
++                </h1>
++              </>
++            )}
++          </div>
+         </Link>
+         <div className='flex shrink-0 rounded-full bg-(--bh-glass) p-1 shadow-sm [&_button]:rounded-full'>
+           <ThemeSwitch />
+diff --git a/web/src/features/home/__tests__/bookhouse-home.test.tsx b/web/src/features/home/__tests__/bookhouse-home.test.tsx
+index 4a2f308bb18a1355006f906494ed78be3403b9b7..7b21d7abf85d6ff1a8cd279a345afbbe8a81117c 100644
+--- a/web/src/features/home/__tests__/bookhouse-home.test.tsx
++++ b/web/src/features/home/__tests__/bookhouse-home.test.tsx
+@@ -59,6 +59,30 @@ async function showBookhouse(
+   return screen.findByRole('main')
+ }
+ 
++test('the bookhouse header keeps the illustrated book until a site logo is configured', async () => {
++  await showBookhouse({})
++  const brand = within(screen.getByRole('banner')).getByRole('link', {
++    name: 'New API',
++  })
++  expect(brand).toHaveAttribute('href', '/')
++  expect(brand.querySelector('svg')).toBeInTheDocument()
++  expect(brand.querySelector('img')).toBeNull()
++})
++
++test('a configured site mark remains visible in the bookhouse home link', async () => {
++  const logo = 'https://library.example/bookhouse-calico-v3.svg'
++  const systemName = 'Fengzi’s Bookhouse'
++  useSystemConfigStore.getState().setConfig({ logo, systemName })
++  useSystemConfigStore.getState().setLoadedLogoUrl(logo)
++  await showBookhouse({})
++  const brand = within(screen.getByRole('banner')).getByRole('link', {
++    name: systemName,
++  })
++  expect(brand).toHaveAttribute('href', '/')
++  expect(brand.querySelector('img')).toHaveAttribute('src', logo)
++  expect(brand.querySelector('img')).toHaveClass('opacity-100')
++})
++
+ test('visitors see real sign-in and registration links in both header layouts when registration is open', async () => {
+   const main = await showBookhouse({ register_enabled: true })
+   expect(
+diff --git a/web/src/features/home/index.tsx b/web/src/features/home/index.tsx
+index 9dd3a19ca6e2e57ddbc86da9e49ae165dcdc60b7..56cb38366921ea893d6776975e451b149e20a6ce 100644
+--- a/web/src/features/home/index.tsx
++++ b/web/src/features/home/index.tsx
+@@ -19,7 +19,6 @@ For commercial licensing, please contact support@quantumnous.com
+ import { useCallback, useEffect, useRef } from 'react'
+ import { useTranslation } from 'react-i18next'
+ 
+-import { BookMark } from '@/components/bookhouse/book-mark'
+ import { PublicLayout } from '@/components/layout'
+ import { Footer } from '@/components/layout/components/footer'
+ import { RichContent } from '@/components/rich-content'
+@@ -125,7 +124,6 @@ export function Home() {
+     <PublicLayout
+       showMainContainer={false}
+       headerProps={{ bookhouse: true }}
+-      logo={<BookMark className='size-full' />}
+       siteName="Fengzi's Bookhouse"
+     >
+       <BookhouseHome isAuthenticated={isAuthenticated} />
+diff --git a/web/src/styles/bookhouse.css b/web/src/styles/bookhouse.css
+index 5de490d5ed7a505aee0ba79fee7e29e803ae7e4a..02ccd60e711869276b92ee67da90122ae1c77288 100644
+--- a/web/src/styles/bookhouse.css
++++ b/web/src/styles/bookhouse.css
+@@ -61,6 +61,13 @@
+   --sidebar-border: var(--bh-line);
+   --sidebar-ring: var(--bh-accent);
+ }
++/* Embedded SVGs inherit the host's color scheme, including manual overrides. */
++:root.light img[src*='/bookhouse-calico-v3.svg'] {
++  color-scheme: light;
++}
++:root.dark img[src*='/bookhouse-calico-v3.svg'] {
++  color-scheme: dark;
++}
+ .bh-app-bar {
+   background: var(--bh-glass);
+   border-bottom: 1px solid var(--bh-line);

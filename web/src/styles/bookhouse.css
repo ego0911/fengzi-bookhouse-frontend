@@ -1,0 +1,180 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The default palette lives on html. User-selected presets on body take precedence. */
+:root {
+  --bh-paper: #fbf5eb;
+  --bh-ink: #29221e;
+  --bh-muted: #756251;
+  --bh-line: #e7d9c8;
+  --bh-panel: #fffdf9;
+  --bh-accent: #aa4826;
+  --bh-soft: #f4e9db;
+  --bh-highlight: #f9e6d4;
+  --bh-button: #29221e;
+  --bh-button-text: #fffaf2;
+  --bh-edge: #cdbba7;
+  --bh-glass: rgb(255 253 249 / 84%);
+  --bh-shadow: 0 4px 20px rgb(88 56 30 / 6%);
+  --bh-serif:
+    'Lora Variable', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia,
+    serif;
+}
+:root.dark {
+  --bh-paper: #10192b;
+  --bh-ink: #fbefd9;
+  --bh-muted: #b4bfd6;
+  --bh-line: #33425c;
+  --bh-panel: #19253b;
+  --bh-accent: #f7bd77;
+  --bh-soft: #23324d;
+  --bh-highlight: #36405a;
+  --bh-button: #ffd399;
+  --bh-button-text: #241c1b;
+  --bh-edge: #51607b;
+  --bh-glass: rgb(24 35 57 / 86%);
+  --bh-shadow: 0 4px 24px rgb(3 8 15 / 15%);
+}
+:root,
+:root.dark {
+  --background: var(--bh-paper);
+  --foreground: var(--bh-ink);
+  --card: var(--bh-panel);
+  --card-foreground: var(--bh-ink);
+  --popover: var(--bh-panel);
+  --popover-foreground: var(--bh-ink);
+  --primary: var(--bh-button);
+  --primary-foreground: var(--bh-button-text);
+  --secondary: var(--bh-soft);
+  --secondary-foreground: var(--bh-ink);
+  --muted: var(--bh-soft);
+  --muted-foreground: var(--bh-muted);
+  --accent: var(--bh-highlight);
+  --accent-foreground: var(--bh-ink);
+  --border: var(--bh-line);
+  --input: var(--bh-edge);
+  --ring: var(--bh-accent);
+  --sidebar: var(--bh-paper);
+  --sidebar-foreground: var(--bh-ink);
+  --sidebar-primary: var(--bh-button);
+  --sidebar-primary-foreground: var(--bh-button-text);
+  --sidebar-accent: var(--bh-highlight);
+  --sidebar-accent-foreground: var(--bh-accent);
+  --sidebar-border: var(--bh-line);
+  --sidebar-ring: var(--bh-accent);
+}
+/* Embedded SVGs inherit the host's color scheme, including manual overrides. */
+:root.light img[src*='/bookhouse-calico-v3.svg'] {
+  color-scheme: light;
+}
+:root.dark img[src*='/bookhouse-calico-v3.svg'] {
+  color-scheme: dark;
+}
+.bh-app-bar {
+  background: var(--bh-glass);
+  border-bottom: 1px solid var(--bh-line);
+  backdrop-filter: blur(16px);
+}
+.bh-public-header nav {
+  color: var(--bh-ink);
+}
+.bh-public-header .bh-edition {
+  display: block;
+  font:
+    10px/1.2 ui-monospace,
+    monospace;
+  letter-spacing: 0.07em;
+  margin-top: 2px;
+  color: var(--bh-muted);
+}
+.bh-public-header .bh-actions,
+.bh-auth-links {
+  border: 1px solid color-mix(in srgb, var(--bh-line) 80%, transparent);
+  background: var(--bh-glass);
+  border-radius: 30px;
+  backdrop-filter: blur(15px);
+  box-shadow: var(--bh-shadow);
+}
+.bh-public-header .bh-actions {
+  padding: 3px 5px;
+}
+.bh-public-header .bh-actions a {
+  border-radius: 24px;
+  color: var(--bh-ink);
+}
+.bh-public-header .bh-actions a:hover {
+  background: var(--bh-soft);
+}
+.bh-public-header .bh-auth-links {
+  background: var(--bh-button);
+  gap: 0;
+  padding: 1px 3px;
+}
+.bh-public-header .bh-actions .bh-auth-links a,
+.bh-public-header .bh-auth-links a {
+  background: transparent;
+  color: var(--bh-button-text);
+  border: 0;
+  border-radius: 24px;
+  padding-inline: 11px;
+  box-shadow: none;
+}
+.bh-public-header .bh-auth-links a:hover {
+  opacity: 0.8;
+}
+.bh-auth-links a + a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 12px;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.28;
+}
+.bh-auth-links a {
+  position: relative;
+}
+@media (min-width: 1024px) {
+  .bh-public-header nav {
+    height: 4.8rem;
+  }
+  .bh-public-header nav .bh-actions a {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .bh-public-header .bh-brand {
+    flex: 1 0 12rem;
+    min-width: 0;
+    max-width: 24%;
+  }
+  .bh-public-header .bh-actions {
+    min-width: 0;
+  }
+}
+@media (max-width: 599px) {
+  .bh-public-header nav {
+    padding-inline: 0;
+    gap: 4px;
+  }
+  .bh-public-header .bh-brand a {
+    gap: 4px;
+  }
+  .bh-public-header .bh-brand a > span {
+    font-size: 12px;
+  }
+  .bh-public-header .bh-edition {
+    font-size: 8px;
+  }
+  .bh-public-header .bh-auth-links a {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 380px) {
+  .bh-public-header .bh-brand a > span {
+    display: none;
+  }
+  .bh-public-header .bh-brand a::after {
+    content: 'FZ';
+    font:
+      bold 16px Georgia,
+      serif;
+  }
+}

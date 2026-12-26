@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <title>风子的书屋 · 三花读书</title>
+  <style>
+    .rim { stroke: #593729 }
+    .leather { fill: #a94f36 }
+    .star { fill: #c86529 }
+    .awake { display: none }
+    @media (prefers-color-scheme: dark) {
+      .rim { stroke: #ffe4ba }
+      .leather { fill: #bc643b }
+      .star { fill: #ffd58d }
+      .asleep { display: none }
+      .awake { display: inline }
+    }
+    @media (max-width: 23px) {
+      .fine { display: none }
+    }
+  </style>
+  <g stroke="#462b23" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <path class="rim" stroke-width="6" fill="#fff5dd" d="M12 48Q8 40 16 31L14 11Q14 6 19 8L35 18Q45 14 57 17L72 7Q77 4 77 10L76 29Q86 39 82 48H87V52L91 53V78Q81 77 72 78V89L67 85L63 90V79Q57 81 51 84H44Q29 76 5 78V53L9 52V48Z"/>
+    <path class="leather" d="M5 53Q27 48 48 58Q70 48 91 53V78Q68 75 51 84H44Q29 76 5 78Z"/>
+    <path fill="#ffdfad" d="M10 54V72Q31 71 48 80Q65 71 86 72V54Z"/>
+    <path fill="#fff8df" d="M9 48Q29 45 48 55Q67 45 87 48V66Q68 63 48 75Q28 63 9 66Z"/>
+    <path d="M48 60V74"/>
+    <path class="fine" stroke="#ca9e70" stroke-width="2" fill="none" d="M14 61Q28 60 40 66M56 66Q67 61 82 61"/>
+    <path fill="#d9623c" stroke-width="2.7" d="M63 68L72 66V89L67 85L63 90Z"/>
+    <path fill="#fff9ea" stroke="none" d="M16 31L14 11Q14 6 19 8L35 18Q45 14 57 17L72 7Q77 4 77 10L76 29C90 45 81 59 47 59S4 49 16 31Z"/>
+    <path fill="#ed9549" stroke="none" d="M16 31L14 11Q14 6 19 8L35 18L45 16C43 29 34 35 26 35Q20 35 13 42Q12 36 16 31Z"/>
+    <path fill="#534c50" stroke="none" d="M51 16L57 17L72 7Q77 4 77 10L76 29Q83 37 82 43Q75 35 67 35Q56 33 51 16Z"/>
+    <path fill="none" d="M16 31L14 11Q14 6 19 8L35 18Q45 14 57 17L72 7Q77 4 77 10L76 29C90 45 81 59 47 59S4 49 16 31Z"/>
+    <path fill="#ffbc98" stroke="none" d="M20 16L29 22L21 27ZM71 15L63 21L71 26Z"/>
+    <path class="fine" stroke="#ec9b78" stroke-width="5.5" d="M21 46L25 46M69 46L73 46"/>
+    <path class="asleep" fill="none" stroke-width="4.8" d="M25 39Q30 46 36 40M58 40Q64 46 69 39"/>
+    <g class="awake" stroke="none">
+      <path fill="#352728" d="M25 40a5.6 6.2 0 1 0 11.2 0a5.6 6.2 0 1 0-11.2 0M58 40a5.6 6.2 0 1 0 11.2 0a5.6 6.2 0 1 0-11.2 0"/>
+      <path fill="#fffefd" d="M27 38a2 2 0 1 0 4 0a2 2 0 1 0-4 0M60 38a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
+    </g>
+    <path fill="#462b23" stroke-width="2.5" d="M44.5 44H49.5L47 46.5Z"/>
+    <path class="fine" fill="none" stroke-width="2.7" d="M41 48Q44 52 47 47Q50 52 53 48"/>
+    <path fill="#fffaef" d="M17 53C17 44 34 44 34 55C34 64 16 62 17 53ZM60 55C60 44 77 44 77 53C78 62 60 64 60 55Z"/>
+    <path class="fine" fill="none" stroke-width="2" stroke="#a87454" d="M24 56V59M67 56V59"/>
+  </g>
+  <path class="star fine" d="M87 15Q88 23 95 24Q88 25 87 33Q86 25 79 24Q86 23 87 15Z"/>
+</svg>

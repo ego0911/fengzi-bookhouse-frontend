@@ -1,0 +1,136 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+.bh-auth-sheet {
+  --background: var(--card);
+  background-image:
+    radial-gradient(
+      ellipse at 0 0,
+      color-mix(in srgb, var(--bh-highlight) 60%, transparent),
+      transparent 56%
+    ),
+    radial-gradient(
+      ellipse at 100% 110%,
+      color-mix(in srgb, var(--bh-highlight) 40%, transparent),
+      transparent 52%
+    );
+  box-shadow:
+    0 20px 85px #3f220f40,
+    0 3px 9px #66452421;
+  overflow-wrap: anywhere;
+}
+
+.dark .bh-auth-sheet {
+  box-shadow: 0 16px 80px #02091995;
+}
+
+.bh-auth-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+      color-mix(in srgb, var(--bh-muted) 13%, transparent) 0.7px,
+      transparent 0.9px
+    )
+    0 0 / 14px 14px;
+  mask-image: linear-gradient(160deg, black, transparent 65%, black);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.bh-auth-ribbon {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  background: linear-gradient(
+    90deg,
+    #a13e20,
+    #d86239 38%,
+    #c5542a 96%,
+    #9e391c
+  );
+  color: #ffebc7;
+}
+
+.dark .bh-auth-ribbon {
+  background: linear-gradient(90deg, #945a29, #dca361, #b6773d);
+}
+
+.bh-auth-sheet h2 {
+  font: 600 1.75rem/1.3 var(--bh-serif);
+  letter-spacing: 0.04em;
+}
+
+.bh-auth-sheet a {
+  color: var(--bh-accent);
+}
+
+.bh-auth-sheet form {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Keep the label and account recovery link apart without changing tab order. */
+.bh-auth-sheet [data-slot='form-item']:has(> a) {
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+}
+
+.bh-auth-sheet [data-slot='form-item'] > a {
+  position: static;
+  grid-area: 1 / 2;
+  justify-self: end;
+  text-align: end;
+  font-size: 0.8125rem;
+}
+
+.bh-auth-sheet [data-slot='form-item'] > :is(div, input, p) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* Fixed-width verification widgets may exceed the narrowest phones. */
+.bh-auth-sheet form > div:has(iframe) {
+  overflow-x: auto;
+}
+
+.bh-auth-sheet form > div:has(> div > input):has(> button) {
+  flex-wrap: wrap;
+}
+
+.bh-auth-sheet form > div:has(> button) > div:has(> input) {
+  min-width: 0;
+  flex: 1 1 8rem;
+}
+
+.bh-auth-sheet form > div > button[type='button'] {
+  height: auto;
+  max-width: 100%;
+  min-height: 2.75rem;
+  white-space: normal;
+}
+
+.bh-auth-sheet input:is([data-slot='input'], [data-slot='form-control']) {
+  min-height: 2.75rem;
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--card) 65%, white);
+}
+
+.dark .bh-auth-sheet input:is([data-slot='input'], [data-slot='form-control']) {
+  background: var(--bh-paper);
+}
+
+.bh-auth-sheet input:has(+ button) {
+  padding-inline-end: 2.5rem;
+}
+
+.bh-auth-sheet button[type='submit'] {
+  min-height: 2.875rem;
+  height: auto;
+  border-radius: 0.6875rem;
+  font-size: 1rem;
+  white-space: normal;
+  letter-spacing: 0.04em;
+}
+
+@media (max-height: 680px) {
+  .bh-auth-sheet h2 {
+    font-size: 1.5rem;
+  }
+}

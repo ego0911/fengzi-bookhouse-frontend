@@ -1,0 +1,149 @@
+[data-bookhouse-scene],
+[data-bookhouse-scene] > video,
+[data-bookhouse-scene] > [data-art],
+[data-bookhouse-scene] > [data-art] > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+  user-select: none;
+  pointer-events: none;
+}
+
+[data-bookhouse-scene] {
+  overflow: hidden;
+  z-index: -1;
+  background: #fff6e6;
+}
+
+[data-bookhouse-scene='day'][data-split='true'] {
+  background:
+    radial-gradient(ellipse at 90% 8%, #f4d8bb, transparent 47%),
+    linear-gradient(170deg, #fff9ee, #fff3e5);
+}
+
+[data-bookhouse-scene='day'][data-split='true'] > [data-art] {
+  height: auto;
+  aspect-ratio: 1586 / 992;
+}
+
+[data-bookhouse-scene='day'][data-split='true'] > [data-art='upper'] {
+  inset: 33px auto auto -4%;
+  width: min(145%, 74svh);
+  min-width: 71%;
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      black 8%,
+      black 30%,
+      transparent 65%
+    ),
+    linear-gradient(to right, black 25%, transparent 87%);
+  mask-composite: intersect;
+}
+
+[data-bookhouse-scene='day'][data-split='true'] > [data-art='lower'] {
+  inset: auto 0 0 auto;
+  width: min(200%, 123svh);
+  min-width: 119%;
+  mask-image: linear-gradient(to bottom, transparent 43%, black 74%);
+}
+
+@media (max-height: 740px) and (max-width: 740px) {
+  [data-bookhouse-scene='day'][data-split='true'] > [data-art='upper'] {
+    width: min(132%, 60svh);
+    mask-image:
+      linear-gradient(
+        to bottom,
+        transparent,
+        black 8%,
+        black 28%,
+        transparent 59%
+      ),
+      linear-gradient(to right, black 25%, transparent 87%);
+  }
+}
+
+[data-bookhouse-scene='night'] {
+  container-type: size;
+  background: linear-gradient(135deg, #12263d, #0a1323 72%, #070e19);
+}
+
+/* Wide screens use the original composition, including all three pages. */
+[data-bookhouse-scene='night'] > video {
+  object-fit: cover;
+  object-position: 69% 65%;
+}
+
+@container (aspect-ratio > 19 / 10) {
+  [data-bookhouse-scene='night'] > video {
+    width: 190cqh;
+    margin-inline: auto;
+  }
+}
+
+/* Taller windows separate the sky and the reader without stretching either.
+   The lower 16:4.5 surface samples the bottom half of the 16:9 movie. */
+[data-bookhouse-scene='night'][data-crop='true'] > video {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  mask-image:
+    linear-gradient(black 42%, transparent 58%),
+    radial-gradient(ellipse 36% 63% at left 35%, black 65%, transparent 100%);
+}
+
+[data-bookhouse-scene='night'] > [data-art='lower'] {
+  inset: auto 0 0 auto;
+  height: auto;
+  aspect-ratio: 32 / 9;
+  overflow: hidden;
+  mask-image:
+    linear-gradient(transparent, black 15%),
+    linear-gradient(to left, black 64%, transparent 78%);
+  mask-composite: intersect;
+}
+
+[data-bookhouse-scene='night'] > [data-art='lower'] > img {
+  height: 200%;
+  top: -100%;
+}
+
+[data-bookhouse-scene='night'][data-split='true'] > video {
+  inset: 33px auto auto -4%;
+  width: min(170%, 83cqh);
+  mask-image:
+    linear-gradient(transparent, black 9%, black 37%, transparent 64%),
+    linear-gradient(to right, black 43%, transparent 68%);
+  mask-composite: intersect;
+}
+
+[data-bookhouse-scene='night'][data-split='true'] > [data-art='lower'] {
+  width: min(180%, 94cqh);
+  mask-image:
+    linear-gradient(transparent, black 15%),
+    linear-gradient(to left, black 36%, transparent 55%);
+  mask-composite: intersect;
+}
+
+@media (max-height: 740px) and (max-width: 740px) {
+  [data-bookhouse-scene='night'][data-split='true'] > video {
+    width: min(152%, 71cqh);
+  }
+
+  [data-bookhouse-scene='night'][data-split='true'] > [data-art='lower'] {
+    width: min(158%, 78cqh);
+  }
+}
+
+@media (max-height: 659px) and (max-width: 599px) and (orientation: portrait) {
+  [data-bookhouse-scene='night'][data-split='true'] > video {
+    width: min(128%, 58cqh);
+  }
+
+  [data-bookhouse-scene='night'][data-split='true'] > [data-art='lower'] {
+    width: min(147%, 72cqh);
+  }
+}

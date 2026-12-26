@@ -1,0 +1,293 @@
+diff --git a/web/src/components/bookhouse/home-arrow.tsx b/web/src/components/bookhouse/home-arrow.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..440ef075b945ceb9aae53c7b6aa750ef1d0e1861
+--- /dev/null
++++ b/web/src/components/bookhouse/home-arrow.tsx
+@@ -0,0 +1,26 @@
++// SPDX-License-Identifier: AGPL-3.0-or-later
++import { ArrowLeft } from 'lucide-react'
++
++import { cn } from '@/lib/utils'
++
++/** Decorative part of the existing brand link. Keep a single tab stop. */
++export function HomeArrow({ compact = false }: { compact?: boolean }) {
++  return (
++    <span
++      data-slot='home-arrow'
++      aria-hidden='true'
++      className={cn(
++        'inline-flex shrink-0 items-center justify-center border border-[#785534]/25 bg-[#fffaf1] text-[#3d3026] shadow-sm transition-colors group-hover:bg-[#f7e3c7] group-active:bg-[#f1d6b5]',
++        'dark:border-white/20 dark:bg-[#364154] dark:text-[#fffaf0] dark:group-hover:bg-[#49576c] dark:group-active:bg-[#59687e]',
++        compact
++          ? 'size-8 rounded-[9px] sm:size-9 sm:rounded-[10px]'
++          : 'size-11 rounded-xl sm:size-12 sm:rounded-[13px]'
++      )}
++    >
++      <ArrowLeft
++        strokeWidth={1.7}
++        className={compact ? 'size-6' : 'size-7 sm:size-8'}
++      />
++    </span>
++  )
++}
+diff --git a/web/src/components/layout/__tests__/home-link.test.tsx b/web/src/components/layout/__tests__/home-link.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..e73588b1620a217e333503e086a286abf1219ed7
+--- /dev/null
++++ b/web/src/components/layout/__tests__/home-link.test.tsx
+@@ -0,0 +1,89 @@
++// SPDX-License-Identifier: AGPL-3.0-or-later
++import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
++import {
++  createMemoryHistory,
++  createRootRoute,
++  createRoute,
++  createRouter,
++  RouterProvider,
++} from '@tanstack/react-router'
++import { render, screen, within } from '@testing-library/react'
++import userEvent from '@testing-library/user-event'
++import { afterEach, expect, test } from 'vitest'
++
++import { ThemeProvider } from '@/context/theme-provider'
++import { STATUS_QUERY_KEY } from '@/lib/status-query'
++import { useSystemConfigStore } from '@/stores/system-config-store'
++
++import { PublicHeader } from '../components/public-header'
++import { SystemBrand } from '../components/system-brand'
++
++afterEach(() => {
++  useSystemConfigStore.setState(useSystemConfigStore.getInitialState(), true)
++  window.localStorage.clear()
++})
++
++async function showHeader(path: '/' | '/pricing' | '/dashboard') {
++  const client = new QueryClient({
++    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
++  })
++  client.setQueryData(STATUS_QUERY_KEY, { system_name: 'Bookhouse' })
++  client.setQueryData(['notice'], '')
++  useSystemConfigStore.getState().setConfig({ systemName: 'Bookhouse' })
++  useSystemConfigStore.setState({ loading: false })
++  const root = createRootRoute()
++  const publicPage = () => <PublicHeader showNotifications={false} />
++  const router = createRouter({
++    history: createMemoryHistory({ initialEntries: [path] }),
++    routeTree: root.addChildren([
++      createRoute({
++        getParentRoute: () => root,
++        path: '/',
++        component: publicPage,
++      }),
++      createRoute({
++        getParentRoute: () => root,
++        path: '/pricing',
++        component: publicPage,
++      }),
++      createRoute({
++        getParentRoute: () => root,
++        path: '/dashboard',
++        component: () => <SystemBrand variant='inline' />,
++      }),
++    ]),
++  })
++  await router.load()
++  render(
++    <QueryClientProvider client={client}>
++      <ThemeProvider>
++        <RouterProvider router={router} />
++      </ThemeProvider>
++    </QueryClientProvider>
++  )
++}
++
++test('the home page keeps the brand without a redundant return arrow', async () => {
++  await showHeader('/')
++  const brand = await screen.findByRole('link', { name: 'Bookhouse' })
++  expect(brand.querySelector('[data-slot="home-arrow"]')).toBeNull()
++})
++
++test.each(['/pricing', '/dashboard'] as const)(
++  'the arrow in the brand on %s navigates straight home without prior history',
++  async (path) => {
++    const user = userEvent.setup()
++    await showHeader(path)
++    const link = await screen.findByTitle('Go to home')
++    expect(link).toHaveAttribute('href', '/')
++    expect(within(link).getByText('Bookhouse')).toBeInTheDocument()
++    const arrow = link.querySelector<HTMLElement>('[data-slot="home-arrow"]')
++    expect(arrow).toBeVisible()
++    if (!arrow) throw new Error('Missing home arrow')
++    await user.click(arrow)
++    expect(
++      await screen.findByRole('link', { name: 'Bookhouse' })
++    ).toHaveAttribute('aria-current', 'page')
++    expect(screen.queryByTitle('Go to home')).toBeNull()
++  }
++)
+diff --git a/web/src/components/layout/components/app-header.tsx b/web/src/components/layout/components/app-header.tsx
+index 4126ba8adddfbb75baf791ba7e2925d6d2266a91..89d3b80eb6ed3b13ee054761400d48648489b8b9 100644
+--- a/web/src/components/layout/components/app-header.tsx
++++ b/web/src/components/layout/components/app-header.tsx
+@@ -124,7 +124,7 @@ export function AppHeader({
+       ) : null}
+ 
+       {rightContent ?? (
+-        <div className='ms-auto flex shrink-0 items-center gap-1 sm:gap-2'>
++        <div className='ms-auto flex shrink-0 items-center gap-1 max-[460px]:gap-0 sm:gap-2 max-[460px]:[&>button]:max-w-8 max-[360px]:[&>button]:max-w-7'>
+           {showTopNav && (
+             <div className='me-1 hidden lg:block'>
+               <TopNav links={links} />
+diff --git a/web/src/components/layout/components/public-header.tsx b/web/src/components/layout/components/public-header.tsx
+index 2da0889d84f6308fd4449dbe0ab583a500781f5c..9a4751a4e8f644878c39c747c6a2a26e7b53f24d 100644
+--- a/web/src/components/layout/components/public-header.tsx
++++ b/web/src/components/layout/components/public-header.tsx
+@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
+ 
+ import { BookMark } from '@/components/bookhouse/book-mark'
+ import { BookhouseSearch } from '@/components/bookhouse/bookhouse-search'
++import { HomeArrow } from '@/components/bookhouse/home-arrow'
+ import { Dialog } from '@/components/dialog'
+ import { LanguageSwitcher } from '@/components/language-switcher'
+ import { NotificationPopover } from '@/components/notification-popover'
+@@ -103,6 +104,7 @@ export function PublicHeader(props: PublicHeaderProps) {
+   const notifications = useNotifications()
+   const routerState = useRouterState()
+   const pathname = routerState.location.pathname
++  const showHomeArrow = homeUrl === '/' && pathname !== '/'
+ 
+   const user = auth.user
+   const isAuthenticated = !!user
+@@ -258,8 +260,10 @@ export function PublicHeader(props: PublicHeaderProps) {
+               <Link
+                 to={homeUrl}
+                 aria-label={displaySiteName}
+-                className='group flex min-w-0 items-center gap-2.5'
++                title={showHomeArrow ? t('Go to home') : undefined}
++                className='group focus-visible:ring-ring flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:ring-2'
+               >
++                {showHomeArrow && <HomeArrow compact />}
+                 <div
+                   className={cn(
+                     'flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105',
+diff --git a/web/src/components/layout/components/system-brand.tsx b/web/src/components/layout/components/system-brand.tsx
+index 8adcb34e377d096492d7a240231e8f6c150d2461..035a1708789588764b018a5f3b0a1a335be3d50e 100644
+--- a/web/src/components/layout/components/system-brand.tsx
++++ b/web/src/components/layout/components/system-brand.tsx
+@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
+ import { Link } from '@tanstack/react-router'
+ import { useTranslation } from 'react-i18next'
+ 
++import { HomeArrow } from '@/components/bookhouse/home-arrow'
+ import {
+   SidebarMenu,
+   SidebarMenuButton,
+@@ -59,12 +60,14 @@ export function SystemBrand(props: SystemBrandProps) {
+     return (
+       <Link
+         to='/'
++        title={t('Go to home')}
+         aria-label={t('Go to home')}
+         className={cn(
+-          'text-foreground inline-flex h-7 min-w-0 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium transition-colors outline-none select-none',
+-          'hover:bg-accent focus-visible:ring-ring/40 focus-visible:ring-2'
++          'group text-foreground inline-flex h-10 min-w-0 items-center gap-1 rounded-lg text-sm font-medium outline-none select-none sm:gap-2',
++          'focus-visible:ring-ring focus-visible:ring-2'
+         )}
+       >
++        <HomeArrow compact />
+         <div className='flex size-6 shrink-0 items-center justify-center sm:size-7'>
+           <img
+             src={logo}
+@@ -72,7 +75,9 @@ export function SystemBrand(props: SystemBrandProps) {
+             className='size-full rounded-md object-contain'
+           />
+         </div>
+-        <span className='max-w-[12rem] truncate'>{name}</span>
++        <span className='hidden max-w-[12rem] truncate @min-[8.5rem]/system-brand:inline'>
++          {name}
++        </span>
+       </Link>
+     )
+   }
+diff --git a/web/src/features/auth/__tests__/layout.test.tsx b/web/src/features/auth/__tests__/layout.test.tsx
+index 4ce8cf13780f4d28d772ecbd38d2d319055c5cf5..136a87c16325369d719923e95f7f28ab38180e1e 100644
+--- a/web/src/features/auth/__tests__/layout.test.tsx
++++ b/web/src/features/auth/__tests__/layout.test.tsx
+@@ -71,10 +71,17 @@ it.each(['/sign-in', '/sign-up'] as const)(
+     await openAuthPage(path)
+     const link = screen.getByRole('link', { name: systemName })
+     expect(link).toHaveAttribute('href', '/')
++    expect(link).toHaveAccessibleDescription('Go to home')
++    const arrow = link.querySelector('[data-slot="home-arrow"]')
++    expect(arrow).toBeVisible()
++    expect(arrow).toHaveAttribute('aria-hidden', 'true')
++    expect(arrow).toHaveClass('shrink-0')
+     const mark = link.querySelector('img')
+     expect(mark).toHaveAttribute('src', logo)
+     expect(mark).toHaveClass('object-contain', 'shrink-0')
+     expect(mark).not.toHaveClass('rounded-full')
++    await userEvent.setup().tab()
++    expect(link).toHaveFocus()
+   }
+ )
+ 
+diff --git a/web/src/features/auth/auth-layout.tsx b/web/src/features/auth/auth-layout.tsx
+index fdbacd7cee4f71eb8061a99f53675fe5a5581a5e..a4586d16023b073428ff08358cdf1bf3a7656efb 100644
+--- a/web/src/features/auth/auth-layout.tsx
++++ b/web/src/features/auth/auth-layout.tsx
+@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
+ 
+ import { BookMark } from '@/components/bookhouse/book-mark'
+ import { BookhouseScene } from '@/components/bookhouse/bookhouse-scene'
++import { HomeArrow } from '@/components/bookhouse/home-arrow'
+ import { ThemeSwitch } from '@/components/theme-switch'
+ import { Card, CardContent } from '@/components/ui/card'
+ import { Skeleton } from '@/components/ui/skeleton'
+@@ -51,24 +52,30 @@ export function AuthLayout({ children }: AuthLayoutProps) {
+       <header className='absolute inset-x-0 top-0 flex items-center justify-between gap-3 px-4 py-3 sm:px-[3.35%] sm:py-5'>
+         <Link
+           to='/'
++          title={t('Go to home')}
+           aria-label={loading ? t('Go to home') : undefined}
+-          className='focus-visible:outline-ring flex min-w-0 items-center gap-2 rounded-full bg-(--bh-glass) py-1.5 ps-1.5 pe-4 shadow-sm transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2'
++          className='group focus-visible:outline-ring flex min-w-0 items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-3'
+         >
+-          {loading ? (
+-            <>
+-              <Skeleton className='size-9 rounded-lg' />
+-              <Skeleton className='h-6 w-24' />
+-            </>
+-          ) : (
+-            <>
+-              <img
+-                src={logo}
+-                alt=''
+-                className='size-9 shrink-0 rounded-lg object-contain'
+-              />
+-              <h1 className='truncate text-base font-semibold'>{systemName}</h1>
+-            </>
+-          )}
++          <HomeArrow />
++          <div className='flex min-w-0 items-center gap-2 rounded-full bg-(--bh-glass) py-1.5 ps-1.5 pe-4 shadow-sm'>
++            {loading ? (
++              <>
++                <Skeleton className='size-9 rounded-lg' />
++                <Skeleton className='h-6 w-24' />
++              </>
++            ) : (
++              <>
++                <img
++                  src={logo}
++                  alt=''
++                  className='size-9 shrink-0 rounded-lg object-contain'
++                />
++                <h1 className='truncate text-base font-semibold'>
++                  {systemName}
++                </h1>
++              </>
++            )}
++          </div>
+         </Link>
+         <div className='flex shrink-0 rounded-full bg-(--bh-glass) p-1 shadow-sm [&_button]:rounded-full'>
+           <ThemeSwitch />
