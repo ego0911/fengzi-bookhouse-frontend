@@ -1,6 +1,6 @@
 diff --git a/web/src/components/bookhouse/home-arrow.tsx b/web/src/components/bookhouse/home-arrow.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..440ef075b945ceb9aae53c7b6aa750ef1d0e1861
+index 0000000..440ef07
 --- /dev/null
 +++ b/web/src/components/bookhouse/home-arrow.tsx
 @@ -0,0 +1,26 @@
@@ -32,7 +32,7 @@ index 0000000000000000000000000000000000000000..440ef075b945ceb9aae53c7b6aa750ef
 +}
 diff --git a/web/src/components/layout/__tests__/home-link.test.tsx b/web/src/components/layout/__tests__/home-link.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..e73588b1620a217e333503e086a286abf1219ed7
+index 0000000..e73588b
 --- /dev/null
 +++ b/web/src/components/layout/__tests__/home-link.test.tsx
 @@ -0,0 +1,89 @@
@@ -126,7 +126,7 @@ index 0000000000000000000000000000000000000000..e73588b1620a217e333503e086a286ab
 +  }
 +)
 diff --git a/web/src/components/layout/components/app-header.tsx b/web/src/components/layout/components/app-header.tsx
-index 4126ba8adddfbb75baf791ba7e2925d6d2266a91..89d3b80eb6ed3b13ee054761400d48648489b8b9 100644
+index 4126ba8..89d3b80 100644
 --- a/web/src/components/layout/components/app-header.tsx
 +++ b/web/src/components/layout/components/app-header.tsx
 @@ -124,7 +124,7 @@ export function AppHeader({
@@ -139,7 +139,7 @@ index 4126ba8adddfbb75baf791ba7e2925d6d2266a91..89d3b80eb6ed3b13ee054761400d4864
              <div className='me-1 hidden lg:block'>
                <TopNav links={links} />
 diff --git a/web/src/components/layout/components/public-header.tsx b/web/src/components/layout/components/public-header.tsx
-index 2da0889d84f6308fd4449dbe0ab583a500781f5c..9a4751a4e8f644878c39c747c6a2a26e7b53f24d 100644
+index 2da0889..9a4751a 100644
 --- a/web/src/components/layout/components/public-header.tsx
 +++ b/web/src/components/layout/components/public-header.tsx
 @@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
@@ -171,7 +171,7 @@ index 2da0889d84f6308fd4449dbe0ab583a500781f5c..9a4751a4e8f644878c39c747c6a2a26e
                    className={cn(
                      'flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105',
 diff --git a/web/src/components/layout/components/system-brand.tsx b/web/src/components/layout/components/system-brand.tsx
-index 8adcb34e377d096492d7a240231e8f6c150d2461..035a1708789588764b018a5f3b0a1a335be3d50e 100644
+index 8adcb34..035a170 100644
 --- a/web/src/components/layout/components/system-brand.tsx
 +++ b/web/src/components/layout/components/system-brand.tsx
 @@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
@@ -210,8 +210,67 @@ index 8adcb34e377d096492d7a240231e8f6c150d2461..035a1708789588764b018a5f3b0a1a33
        </Link>
      )
    }
+diff --git a/web/src/context/theme-provider.tsx b/web/src/context/theme-provider.tsx
+index 369ebcd..322bd9b 100644
+--- a/web/src/context/theme-provider.tsx
++++ b/web/src/context/theme-provider.tsx
+@@ -72,6 +72,18 @@ function resolveTheme(theme: Theme): ResolvedTheme {
+   return theme === 'system' ? getSystemTheme() : theme
+ }
+ 
++function syncDocumentTheme(nextResolvedTheme: ResolvedTheme) {
++  if (typeof document === 'undefined') return
++  const root = document.documentElement
++  root.classList.remove('light', 'dark')
++  root.classList.add(nextResolvedTheme)
++  const chromeColor = document.querySelector("meta[name='theme-color']")
++  chromeColor?.setAttribute(
++    'content',
++    nextResolvedTheme === 'dark' ? '#10192b' : '#fbf5eb'
++  )
++}
++
+ export function ThemeProvider({
+   children,
+   defaultTheme = DEFAULT_THEME,
+@@ -86,18 +98,11 @@ export function ThemeProvider({
+   )
+ 
+   useEffect(() => {
+-    const root = window.document.documentElement
+     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+ 
+     const applyTheme = () => {
+       const nextResolvedTheme = theme === 'system' ? getSystemTheme() : theme
+-      root.classList.remove('light', 'dark')
+-      root.classList.add(nextResolvedTheme)
+-      const chromeColor = document.querySelector("meta[name='theme-color']")
+-      chromeColor?.setAttribute(
+-        'content',
+-        nextResolvedTheme === 'dark' ? '#10192b' : '#fbf5eb'
+-      )
++      syncDocumentTheme(nextResolvedTheme)
+       setResolvedTheme(nextResolvedTheme)
+     }
+ 
+@@ -109,9 +114,12 @@ export function ThemeProvider({
+   }, [theme])
+ 
+   const setTheme = useCallback(
+-    (theme: Theme) => {
+-      writeThemePreference(storageKey, theme)
+-      _setTheme(theme)
++    (nextTheme: Theme) => {
++      const nextResolvedTheme = resolveTheme(nextTheme)
++      writeThemePreference(storageKey, nextTheme)
++      syncDocumentTheme(nextResolvedTheme)
++      _setTheme(nextTheme)
++      setResolvedTheme(nextResolvedTheme)
+     },
+     [storageKey]
+   )
 diff --git a/web/src/features/auth/__tests__/layout.test.tsx b/web/src/features/auth/__tests__/layout.test.tsx
-index 4ce8cf13780f4d28d772ecbd38d2d319055c5cf5..136a87c16325369d719923e95f7f28ab38180e1e 100644
+index 4ce8cf1..c9f1b20 100644
 --- a/web/src/features/auth/__tests__/layout.test.tsx
 +++ b/web/src/features/auth/__tests__/layout.test.tsx
 @@ -71,10 +71,17 @@ it.each(['/sign-in', '/sign-up'] as const)(
@@ -232,20 +291,600 @@ index 4ce8cf13780f4d28d772ecbd38d2d319055c5cf5..136a87c16325369d719923e95f7f28ab
    }
  )
  
+@@ -114,7 +121,7 @@ it('preserves the keyboard path from username through password to account recove
+   expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveFocus()
+ })
+ 
+-it('switches the decorative scene in place without resetting an in-progress form', async () => {
++it('switches the decorative scene in place with one click without resetting an in-progress form', async () => {
+   const user = userEvent.setup()
+   await openAuthPage('/sign-up')
+   const scene = document.querySelector('[data-bookhouse-scene]')
+@@ -123,11 +130,21 @@ it('switches the decorative scene in place without resetting an in-progress form
+   expect(scene?.closest('.fixed')).toHaveClass('pointer-events-none')
+   const username = screen.getByRole('textbox', { name: 'Username' })
+   await user.type(username, 'reader')
+-  await user.click(screen.getByRole('button', { name: 'Toggle theme' }))
+-  await user.click(await screen.findByRole('menuitemradio', { name: 'Dark' }))
++  const toggle = screen.getByRole('button', { name: 'Toggle theme' })
++  expect(toggle).toHaveAttribute('aria-pressed', 'false')
++  await user.click(toggle)
+   await waitFor(() =>
+     expect(scene).toHaveAttribute('data-bookhouse-scene', 'night')
+   )
++  expect(toggle).toHaveAttribute('aria-pressed', 'true')
++  expect(screen.getByRole('textbox', { name: 'Username' })).toHaveValue(
++    'reader'
++  )
++  await user.click(toggle)
++  await waitFor(() =>
++    expect(scene).toHaveAttribute('data-bookhouse-scene', 'day')
++  )
++  expect(toggle).toHaveAttribute('aria-pressed', 'false')
+   expect(screen.getByRole('textbox', { name: 'Username' })).toHaveValue(
+     'reader'
+   )
+diff --git a/web/src/features/auth/auth-layout.css b/web/src/features/auth/auth-layout.css
+index 553536f..d4918de 100644
+--- a/web/src/features/auth/auth-layout.css
++++ b/web/src/features/auth/auth-layout.css
+@@ -110,6 +110,10 @@
+   min-height: 2.75rem;
+   border-radius: 0.625rem;
+   background: color-mix(in srgb, var(--card) 65%, white);
++  transition:
++    background-color 460ms cubic-bezier(0.22, 1, 0.36, 1),
++    border-color 460ms cubic-bezier(0.22, 1, 0.36, 1),
++    color 320ms ease;
+ }
+ 
+ .dark .bh-auth-sheet input:is([data-slot='input'], [data-slot='form-control']) {
+@@ -127,6 +131,10 @@
+   font-size: 1rem;
+   white-space: normal;
+   letter-spacing: 0.04em;
++  transition:
++    background-color 460ms cubic-bezier(0.22, 1, 0.36, 1),
++    color 320ms ease,
++    opacity 200ms ease;
+ }
+ 
+ @media (max-height: 680px) {
+@@ -134,3 +142,411 @@
+     font-size: 1.5rem;
+   }
+ }
++
++/* ── Auth Day/Night Celestial Toggle & Bookhouse Breeze Page-Turn ───────── */
++.bh-auth-sheet {
++  transition:
++    background-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
++    border-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
++    box-shadow 480ms cubic-bezier(0.22, 1, 0.36, 1),
++    color 320ms ease;
++}
++
++/* Soft diagonal parchment sheen gliding across the book card during a breeze turn */
++.bh-auth-sheet::after {
++  content: '';
++  position: absolute;
++  inset: 0;
++  border-radius: inherit;
++  pointer-events: none;
++  opacity: 0;
++  background: linear-gradient(
++    125deg,
++    transparent 24%,
++    rgb(255 236 196 / 44%) 48%,
++    rgb(255 251 240 / 56%) 53%,
++    transparent 74%
++  );
++  background-size: 240% 240%;
++  background-position: 100% 0%;
++}
++
++.bh-auth-root[data-breeze-turn='to-night'] .bh-auth-sheet::after {
++  background: linear-gradient(
++    125deg,
++    transparent 24%,
++    rgb(112 152 218 / 22%) 46%,
++    rgb(247 195 121 / 38%) 53%,
++    transparent 74%
++  );
++  background-size: 240% 240%;
++  animation: bh-card-sheen 820ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
++}
++
++.bh-auth-root[data-breeze-turn='to-day'] .bh-auth-sheet::after {
++  animation: bh-card-sheen 820ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
++}
++
++.bh-auth-root[data-breeze-turn] .bh-auth-sheet {
++  animation: bh-card-breath 760ms cubic-bezier(0.22, 1, 0.36, 1);
++}
++
++.bh-auth-ribbon {
++  transform-origin: top center;
++  transition: background 520ms ease;
++}
++
++.bh-auth-root[data-breeze-turn] .bh-auth-ribbon {
++  animation: bh-ribbon-sway 920ms cubic-bezier(0.22, 1, 0.36, 1);
++}
++
++.bh-auth-root[data-breeze-turn] .bh-auth-emblem {
++  animation: bh-emblem-glow 800ms ease-out;
++}
++
++/* Outgoing backdrop dissolves diagonally from top-right to bottom-left behind the wind gust */
++.bh-backdrop-exit {
++  position: absolute;
++  inset: 0;
++  z-index: 0;
++  overflow: hidden;
++  pointer-events: none;
++  background: #fff6e6;
++  -webkit-mask-image: linear-gradient(
++    45deg,
++    black 0%,
++    black 42%,
++    transparent 62%,
++    transparent 100%
++  );
++  mask-image: linear-gradient(
++    45deg,
++    black 0%,
++    black 42%,
++    transparent 62%,
++    transparent 100%
++  );
++  -webkit-mask-size: 320% 320%;
++  mask-size: 320% 320%;
++  -webkit-mask-position: 0% 100%;
++  mask-position: 0% 100%;
++  animation: bh-breeze-dissolve 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
++}
++
++.bh-backdrop-exit[data-outgoing='night'] {
++  background: linear-gradient(135deg, #12263d, #0a1323 72%, #070e19);
++}
++
++.bh-backdrop-exit > img {
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++  object-position: 69% 65%;
++  user-select: none;
++}
++
++.bh-celestial-toggle {
++  border: 1px solid rgb(120 85 52 / 26%);
++  background: linear-gradient(135deg, #fff5df 0%, #f8d4a3 100%);
++  box-shadow:
++    inset 0 1px 2px rgb(255 255 255 / 82%),
++    0 4px 16px rgb(92 58 26 / 14%);
++  overflow: visible;
++}
++
++.bh-celestial-toggle:hover {
++  box-shadow:
++    inset 0 1px 2px rgb(255 255 255 / 92%),
++    0 6px 20px rgb(170 72 38 / 24%);
++}
++
++.bh-celestial-toggle[data-mode='night'] {
++  border-color: rgb(255 226 173 / 30%);
++  background: linear-gradient(135deg, #13213a 0%, #24395e 100%);
++  box-shadow:
++    inset 0 1px 2px rgb(255 255 255 / 14%),
++    0 4px 18px rgb(2 8 22 / 44%);
++}
++
++.bh-celestial-toggle[data-mode='night']:hover {
++  box-shadow:
++    inset 0 1px 2px rgb(255 255 255 / 20%),
++    0 6px 22px rgb(247 189 119 / 28%);
++}
++
++.bh-celestial-sky {
++  position: absolute;
++  inset: 0;
++  border-radius: inherit;
++  overflow: hidden;
++  pointer-events: none;
++}
++
++.bh-celestial-clouds i {
++  position: absolute;
++  border-radius: 999px;
++  background: rgb(255 252 245 / 90%);
++  transition:
++    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
++    opacity 360ms ease;
++}
++
++.bh-celestial-clouds i:nth-child(1) {
++  right: 10px;
++  top: 11px;
++  width: 15px;
++  height: 6px;
++}
++
++.bh-celestial-clouds i:nth-child(2) {
++  right: 16px;
++  bottom: 9px;
++  width: 10px;
++  height: 4px;
++  opacity: 0.78;
++}
++
++.bh-celestial-toggle[data-mode='night'] .bh-celestial-clouds i {
++  transform: translateY(10px) scale(0.6);
++  opacity: 0;
++}
++
++.bh-celestial-stars svg,
++.bh-celestial-stars i {
++  position: absolute;
++  color: #ffefc7;
++  transform: translateY(-8px) scale(0.4) rotate(-25deg);
++  opacity: 0;
++  transition:
++    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
++    opacity 360ms ease;
++}
++
++.bh-celestial-stars svg:nth-child(1) {
++  left: 9px;
++  top: 7px;
++  width: 11px;
++  height: 11px;
++  filter: drop-shadow(0 0 4px rgb(255 224 166 / 85%));
++}
++
++.bh-celestial-stars svg:nth-child(2) {
++  left: 20px;
++  bottom: 8px;
++  width: 8px;
++  height: 8px;
++  transition-delay: 60ms;
++  filter: drop-shadow(0 0 3px rgb(255 224 166 / 80%));
++}
++
++.bh-celestial-stars i {
++  left: 11px;
++  bottom: 11px;
++  width: 2.5px;
++  height: 2.5px;
++  border-radius: 999px;
++  background: #ffefc7;
++  transition-delay: 110ms;
++}
++
++.bh-celestial-toggle[data-mode='night'] .bh-celestial-stars svg,
++.bh-celestial-toggle[data-mode='night'] .bh-celestial-stars i {
++  transform: translateY(0) scale(1) rotate(0deg);
++  opacity: 1;
++  animation: bh-twinkle 2.6s ease-in-out infinite alternate;
++}
++
++.bh-celestial-toggle[data-mode='night'] .bh-celestial-stars svg:nth-child(2) {
++  animation-delay: 0.8s;
++}
++
++.bh-celestial-toggle[data-mode='night'] .bh-celestial-stars i {
++  animation-delay: 1.5s;
++}
++
++.bh-celestial-thumb {
++  position: relative;
++  z-index: 1;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  width: 2rem;
++  height: 2rem;
++  border-radius: 999px;
++  background: linear-gradient(145deg, #fffdf8 0%, #ffd280 100%);
++  color: #aa4826;
++  box-shadow:
++    0 2px 8px rgb(170 72 38 / 28%),
++    0 0 0 1px rgb(255 255 255 / 72%);
++  transform: translateX(0);
++  transition:
++    transform 540ms cubic-bezier(0.34, 1.45, 0.64, 1),
++    background 420ms ease,
++    color 420ms ease,
++    box-shadow 420ms ease;
++}
++
++.bh-celestial-toggle[data-mode='night'] .bh-celestial-thumb {
++  transform: translateX(2.1rem);
++  background: linear-gradient(145deg, #fff8e6 0%, #f5c372 100%);
++  color: #1c2b48;
++  box-shadow:
++    0 0 14px rgb(247 189 119 / 64%),
++    0 2px 6px rgb(3 9 22 / 45%);
++}
++
++.bh-celestial-sun,
++.bh-celestial-moon {
++  position: absolute;
++  transition:
++    transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
++    opacity 300ms ease;
++}
++
++.bh-celestial-sun {
++  opacity: 1;
++  transform: rotate(0deg) scale(1);
++}
++
++.bh-celestial-moon {
++  opacity: 0;
++  transform: rotate(-75deg) scale(0.45);
++}
++
++.bh-celestial-toggle[data-mode='night'] .bh-celestial-sun {
++  opacity: 0;
++  transform: rotate(90deg) scale(0.45);
++}
++
++.bh-celestial-toggle[data-mode='night'] .bh-celestial-moon {
++  opacity: 1;
++  transform: rotate(0deg) scale(1);
++}
++
++.bh-celestial-burst {
++  position: absolute;
++  inset: -4px;
++  border-radius: 999px;
++  pointer-events: none;
++  border: 2px solid rgb(247 189 119 / 78%);
++  animation: bh-celestial-ring 580ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
++}
++
++@keyframes bh-breeze-dissolve {
++  0% {
++    -webkit-mask-position: 0% 100%;
++    mask-position: 0% 100%;
++    opacity: 1;
++  }
++  82% {
++    opacity: 0.96;
++  }
++  100% {
++    -webkit-mask-position: 100% 0%;
++    mask-position: 100% 0%;
++    opacity: 0;
++  }
++}
++
++@keyframes bh-card-sheen {
++  0% {
++    opacity: 0;
++    background-position: 100% 0%;
++  }
++  28% {
++    opacity: 1;
++  }
++  100% {
++    opacity: 0;
++    background-position: 0% 100%;
++  }
++}
++
++@keyframes bh-card-breath {
++  0% {
++    transform: perspective(1200px) rotateY(0deg) translateY(0);
++  }
++  34% {
++    transform: perspective(1200px) rotateY(-2.4deg) translateY(-3px);
++  }
++  70% {
++    transform: perspective(1200px) rotateY(0.8deg) translateY(0.5px);
++  }
++  100% {
++    transform: perspective(1200px) rotateY(0deg) translateY(0);
++  }
++}
++
++@keyframes bh-ribbon-sway {
++  0% {
++    transform: rotate(0deg);
++  }
++  24% {
++    transform: rotate(-8.5deg);
++  }
++  52% {
++    transform: rotate(4.2deg);
++  }
++  76% {
++    transform: rotate(-2deg);
++  }
++  100% {
++    transform: rotate(0deg);
++  }
++}
++
++@keyframes bh-emblem-glow {
++  0% {
++    transform: translateY(0) scale(1);
++    filter: drop-shadow(0 0 0 transparent);
++  }
++  38% {
++    transform: translateY(-2px) scale(1.05);
++    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--bh-accent) 65%, transparent));
++  }
++  100% {
++    transform: translateY(0) scale(1);
++    filter: drop-shadow(0 0 0 transparent);
++  }
++}
++
++@keyframes bh-twinkle {
++  from {
++    opacity: 0.45;
++  }
++  to {
++    opacity: 1;
++  }
++}
++
++@keyframes bh-celestial-ring {
++  0% {
++    transform: scale(0.88);
++    opacity: 0.92;
++  }
++  100% {
++    transform: scale(1.42);
++    opacity: 0;
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .bh-auth-sheet,
++  .bh-auth-ribbon,
++  .bh-auth-emblem,
++  .bh-celestial-toggle,
++  .bh-celestial-thumb,
++  .bh-celestial-sun,
++  .bh-celestial-moon,
++  .bh-celestial-stars svg,
++  .bh-celestial-stars i,
++  .bh-celestial-clouds i {
++    transition: none;
++    animation: none;
++  }
++  .bh-auth-sheet::after,
++  .bh-backdrop-exit,
++  .bh-celestial-burst {
++    display: none;
++  }
++}
 diff --git a/web/src/features/auth/auth-layout.tsx b/web/src/features/auth/auth-layout.tsx
-index fdbacd7cee4f71eb8061a99f53675fe5a5581a5e..a4586d16023b073428ff08358cdf1bf3a7656efb 100644
+index fdbacd7..a4b0fd5 100644
 --- a/web/src/features/auth/auth-layout.tsx
 +++ b/web/src/features/auth/auth-layout.tsx
-@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
+@@ -18,16 +18,29 @@ For commercial licensing, please contact support@quantumnous.com
+ */
+ import { Link } from '@tanstack/react-router'
+ import { Sparkle } from 'lucide-react'
++import { useEffect, useRef, useState } from 'react'
+ import { useTranslation } from 'react-i18next'
  
  import { BookMark } from '@/components/bookhouse/book-mark'
  import { BookhouseScene } from '@/components/bookhouse/bookhouse-scene'
+-import { ThemeSwitch } from '@/components/theme-switch'
 +import { HomeArrow } from '@/components/bookhouse/home-arrow'
- import { ThemeSwitch } from '@/components/theme-switch'
++import moonPoster from '@/components/bookhouse/moon.webp'
++import dayArt from '@/components/bookhouse/scene.png'
  import { Card, CardContent } from '@/components/ui/card'
  import { Skeleton } from '@/components/ui/skeleton'
-@@ -51,24 +52,30 @@ export function AuthLayout({ children }: AuthLayoutProps) {
-       <header className='absolute inset-x-0 top-0 flex items-center justify-between gap-3 px-4 py-3 sm:px-[3.35%] sm:py-5'>
+ import { useTheme } from '@/context/theme-provider'
+ import { useSystemConfig } from '@/hooks/use-system-config'
+ 
++import {
++  BREEZE_DURATION_MS,
++  createBreezeScene,
++  renderBreezeTransition,
++} from './components/breeze-transition'
++import {
++  DayNightToggle,
++  type BreezeTriggerPayload,
++} from './components/day-night-toggle'
++
+ import './auth-layout.css'
+ 
+ type AuthLayoutProps = {
+@@ -38,40 +51,116 @@ export function AuthLayout({ children }: AuthLayoutProps) {
+   const { t } = useTranslation()
+   const { systemName, logo, loading } = useSystemConfig()
+   const { resolvedTheme } = useTheme()
++  const [breeze, setBreeze] = useState<BreezeTriggerPayload | null>(null)
++  const breezeCanvasRef = useRef<HTMLCanvasElement>(null)
++
++  useEffect(() => {
++    if (!breeze) return
++    const canvas = breezeCanvasRef.current
++    const ctx = canvas?.getContext('2d')
++    let frame = 0
++
++    const doneTimer = window.setTimeout(() => {
++      setBreeze((current) => (current?.id === breeze.id ? null : current))
++    }, BREEZE_DURATION_MS + 40)
++
++    if (!canvas || !ctx) {
++      return () => window.clearTimeout(doneTimer)
++    }
++
++    const dpr = Math.min(window.devicePixelRatio || 1, 2)
++    const width = window.innerWidth || 1280
++    const height = window.innerHeight || 800
++    canvas.width = Math.max(1, Math.round(width * dpr))
++    canvas.height = Math.max(1, Math.round(height * dpr))
++    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
++
++    const scene = createBreezeScene(
++      width,
++      height,
++      breeze.originX,
++      breeze.originY,
++      breeze.toNight,
++      breeze.id
++    )
++    const start = performance.now()
++
++    const tick = (now: number) => {
++      const progress = (now - start) / BREEZE_DURATION_MS
++      renderBreezeTransition(ctx, scene, width, height, progress)
++      if (progress < 1) {
++        frame = requestAnimationFrame(tick)
++      }
++    }
++    frame = requestAnimationFrame(tick)
++
++    return () => {
++      cancelAnimationFrame(frame)
++      window.clearTimeout(doneTimer)
++    }
++  }, [breeze])
++
++  let breezeDirection: 'to-night' | 'to-day' | undefined
++  if (breeze) {
++    breezeDirection = breeze.toNight ? 'to-night' : 'to-day'
++  }
+ 
+   return (
+-    <div className='relative isolate bg-(--bh-paper) text-(--bh-ink)'>
++    <div
++      data-breeze-turn={breezeDirection}
++      className='bh-auth-root relative isolate bg-(--bh-paper) text-(--bh-ink) transition-[background-color] duration-500'
++    >
+       <div
+         aria-hidden='true'
+         className='pointer-events-none fixed inset-0 isolate -z-10'
+       >
+         <BookhouseScene night={resolvedTheme === 'dark'} />
+-        <div className='absolute inset-0 bg-[#433020]/15 backdrop-blur-[1.5px] dark:bg-[#00091b]/35' />
++        {/* Feathered diagonal dissolve of the outgoing scene behind the wind gust */}
++        {breeze && (
++          <div
++            key={breeze.id}
++            data-outgoing={breeze.toNight ? 'day' : 'night'}
++            className='bh-backdrop-exit'
++          >
++            <img
++              src={breeze.toNight ? dayArt : moonPoster}
++              alt=''
++              draggable={false}
++            />
++          </div>
++        )}
++        <div className='absolute inset-0 bg-[#433020]/15 backdrop-blur-[1.5px] transition-colors duration-600 dark:bg-[#00091b]/35' />
+       </div>
+-      <header className='absolute inset-x-0 top-0 flex items-center justify-between gap-3 px-4 py-3 sm:px-[3.35%] sm:py-5'>
++      <header className='absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-4 py-3 sm:px-[3.35%] sm:py-5'>
          <Link
            to='/'
 +          title={t('Go to home')}
@@ -269,7 +908,7 @@ index fdbacd7cee4f71eb8061a99f53675fe5a5581a5e..a4586d16023b073428ff08358cdf1bf3
 -            </>
 -          )}
 +          <HomeArrow />
-+          <div className='flex min-w-0 items-center gap-2 rounded-full bg-(--bh-glass) py-1.5 ps-1.5 pe-4 shadow-sm'>
++          <div className='flex min-w-0 items-center gap-2 rounded-full bg-(--bh-glass) py-1.5 ps-1.5 pe-4 shadow-sm transition-colors duration-500'>
 +            {loading ? (
 +              <>
 +                <Skeleton className='size-9 rounded-lg' />
@@ -289,5 +928,569 @@ index fdbacd7cee4f71eb8061a99f53675fe5a5581a5e..a4586d16023b073428ff08358cdf1bf3
 +            )}
 +          </div>
          </Link>
-         <div className='flex shrink-0 rounded-full bg-(--bh-glass) p-1 shadow-sm [&_button]:rounded-full'>
-           <ThemeSwitch />
+-        <div className='flex shrink-0 rounded-full bg-(--bh-glass) p-1 shadow-sm [&_button]:rounded-full'>
+-          <ThemeSwitch />
++        <div className='flex shrink-0 items-center'>
++          <DayNightToggle onBreezeToggle={setBreeze} />
+         </div>
+       </header>
+       <main className='flex min-h-dvh flex-col items-center justify-center px-4 py-20 sm:py-24'>
+@@ -80,7 +169,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
+             <span className='bh-auth-ribbon absolute start-6 top-0 flex h-[46px] w-[22px] justify-center pt-3 sm:start-8'>
+               <Sparkle className='size-3 fill-current' />
+             </span>
+-            <div className='relative mx-auto h-14 w-28 text-(--bh-accent)'>
++            <div className='bh-auth-emblem relative mx-auto h-14 w-28 text-(--bh-accent)'>
+               <svg
+                 viewBox='0 0 120 66'
+                 className='size-full'
+@@ -103,6 +192,16 @@ export function AuthLayout({ children }: AuthLayoutProps) {
+           </CardContent>
+         </Card>
+       </main>
++      {/* 60fps Bookhouse breeze canvas: tumbling pages, silk wind lines, and 4-pointed stars */}
++      {breeze && (
++        <canvas
++          key={breeze.id}
++          ref={breezeCanvasRef}
++          aria-hidden='true'
++          data-slot='bookhouse-breeze-canvas'
++          className='pointer-events-none fixed inset-0 z-50 h-full w-full'
++        />
++      )}
+     </div>
+   )
+ }
+diff --git a/web/src/features/auth/components/breeze-transition.ts b/web/src/features/auth/components/breeze-transition.ts
+new file mode 100644
+index 0000000..2b114b8
+--- /dev/null
++++ b/web/src/features/auth/components/breeze-transition.ts
+@@ -0,0 +1,418 @@
++// SPDX-License-Identifier: AGPL-3.0-or-later
++/**
++ * Bookhouse breeze page-turn transition renderer.
++ * Zero-dependency 2D canvas animation: diagonal twilight/dawn wind veil,
++ * hand-drawn curling parchment pages, silk breeze ribbons, and 4-pointed
++ * bookhouse stars (✦) sweeping from the toggle button across the viewport.
++ */
++
++export const BREEZE_DURATION_MS = 1080
++
++type PaperLeaf = {
++  delay: number
++  duration: number
++  sx: number
++  sy: number
++  vx: number
++  vy: number
++  arc: number
++  width: number
++  height: number
++  curl: number
++  spin: number
++  spinSpeed: number
++  flutterFreq: number
++  flutterPhase: number
++  tint: number
++}
++
++type StarSpark = {
++  delay: number
++  duration: number
++  x: number
++  y: number
++  dx: number
++  dy: number
++  radius: number
++  diamond: boolean
++  twinklePhase: number
++  twinkleSpeed: number
++}
++
++type WindRibbon = {
++  delay: number
++  duration: number
++  offsetY: number
++  bend: number
++  width: number
++  alpha: number
++}
++
++export type BreezeScene = {
++  leaves: PaperLeaf[]
++  sparks: StarSpark[]
++  ribbons: WindRibbon[]
++  originX: number
++  originY: number
++  toNight: boolean
++}
++
++const TAU = Math.PI * 2
++
++function clamp01(v: number): number {
++  return Math.min(1, Math.max(0, v))
++}
++
++function easeOutCubic(t: number): number {
++  const u = 1 - clamp01(t)
++  return 1 - u * u * u
++}
++
++function easeInOutSine(t: number): number {
++  return 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t))
++}
++
++function mulberry32(seed: number): () => number {
++  let a = seed >>> 0
++  return () => {
++    a |= 0
++    a = (a + 0x6d2b79f5) | 0
++    let t = Math.imul(a ^ (a >>> 15), 1 | a)
++    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
++  }
++}
++
++export function createBreezeScene(
++  width: number,
++  height: number,
++  originX: number,
++  originY: number,
++  toNight: boolean,
++  seed: number
++): BreezeScene {
++  const rand = mulberry32(seed)
++  const diag = Math.hypot(width, height)
++  const compact = width < 640
++  const leafCount = compact ? 11 : 15
++  const sparkCount = compact ? 28 : 40
++
++  const leaves: PaperLeaf[] = []
++  for (let i = 0; i < leafCount; i++) {
++    const spread = i / Math.max(1, leafCount - 1)
++    // Launch along an angled upper-right curtain band radiating from the toggle
++    const sx =
++      originX + (rand() - 0.35) * width * 0.38 - spread * width * 0.22 + 24
++    const sy =
++      originY + (rand() - 0.25) * height * 0.26 + spread * height * 0.18 - 18
++    const travel = diag * (0.55 + rand() * 0.48)
++    const angle = Math.PI * (0.64 + (rand() - 0.5) * 0.26)
++    leaves.push({
++      delay: 0.02 + spread * 0.26 + rand() * 0.08,
++      duration: 0.56 + rand() * 0.26,
++      sx,
++      sy,
++      vx: Math.cos(angle) * travel,
++      vy: Math.sin(angle) * travel,
++      arc: (rand() - 0.45) * Math.min(width, height) * 0.28,
++      width: (compact ? 22 : 28) + rand() * 16,
++      height: (compact ? 15 : 19) + rand() * 11,
++      curl: 0.24 + rand() * 0.32,
++      spin: (rand() - 0.5) * 1.4,
++      spinSpeed: (rand() > 0.5 ? 1 : -1) * (1.8 + rand() * 2.4),
++      flutterFreq: 5.5 + rand() * 5,
++      flutterPhase: rand() * TAU,
++      tint: rand(),
++    })
++  }
++
++  const sparks: StarSpark[] = []
++  for (let i = 0; i < sparkCount; i++) {
++    const band = rand()
++    // Distribute diagonally across the sweep path from top-right to bottom-left
++    const along = rand()
++    const perp = (rand() - 0.5) * 0.72
++    const cx = width * (1.02 - along * 1.04) + height * perp * 0.36
++    const cy = height * (0.04 + along * 0.92) + width * perp * 0.28
++    sparks.push({
++      delay: 0.03 + along * 0.34 + band * 0.1,
++      duration: 0.42 + rand() * 0.32,
++      x: cx,
++      y: cy,
++      dx: -24 - rand() * 72,
++      dy: (toNight ? -18 : -8) + (rand() - 0.35) * 54,
++      radius: i % 3 === 0 ? 4.5 + rand() * 6.5 : 1.8 + rand() * 2.6,
++      diamond: i % 3 === 0,
++      twinklePhase: rand() * TAU,
++      twinkleSpeed: 7 + rand() * 8,
++    })
++  }
++
++  const ribbons: WindRibbon[] = [
++    { delay: 0.0, duration: 0.56, offsetY: -0.06, bend: 0.14, width: 2.2, alpha: 0.52 },
++    { delay: 0.07, duration: 0.62, offsetY: 0.12, bend: -0.11, width: 1.6, alpha: 0.42 },
++    { delay: 0.14, duration: 0.58, offsetY: 0.28, bend: 0.16, width: 1.25, alpha: 0.34 },
++  ]
++
++  return { leaves, sparks, ribbons, originX, originY, toNight }
++}
++
++function drawFourPointStar(
++  ctx: CanvasRenderingContext2D,
++  x: number,
++  y: number,
++  r: number,
++  alpha: number,
++  fill: string,
++  glow: string
++) {
++  if (alpha <= 0.01 || r <= 0.2) return
++  ctx.save()
++  ctx.translate(x, y)
++  ctx.globalAlpha = alpha
++  ctx.shadowColor = glow
++  ctx.shadowBlur = r * 1.8
++  ctx.beginPath()
++  ctx.moveTo(0, -r * 1.32)
++  ctx.quadraticCurveTo(r * 0.13, -r * 0.13, r, 0)
++  ctx.quadraticCurveTo(r * 0.13, r * 0.13, 0, r * 1.32)
++  ctx.quadraticCurveTo(-r * 0.13, r * 0.13, -r, 0)
++  ctx.quadraticCurveTo(-r * 0.13, -r * 0.13, 0, -r * 1.32)
++  ctx.closePath()
++  ctx.fillStyle = fill
++  ctx.fill()
++  ctx.restore()
++}
++
++function drawPaperLeaf(
++  ctx: CanvasRenderingContext2D,
++  leaf: PaperLeaf,
++  progress: number,
++  toNight: boolean
++) {
++  const u = (progress - leaf.delay) / leaf.duration
++  if (u <= 0 || u >= 1) return
++
++  const eased = easeOutCubic(u)
++  const fade = Math.sin(Math.min(1, u) * Math.PI) ** 0.72
++  const x = leaf.sx + leaf.vx * eased + Math.sin(u * Math.PI) * leaf.arc * 0.55
++  const y = leaf.sy + leaf.vy * eased + Math.sin(u * Math.PI) * leaf.arc
++  const flutter = Math.cos(u * leaf.flutterFreq + leaf.flutterPhase)
++  const scaleY = 0.28 + 0.72 * Math.abs(flutter)
++  const rot = leaf.spin + leaf.spinSpeed * u
++  const hw = leaf.width * 0.5
++  const hh = leaf.height * 0.5
++  const bend = hh * leaf.curl * (flutter >= 0 ? 1 : -1)
++
++  ctx.save()
++  ctx.translate(x, y)
++  ctx.rotate(rot)
++  ctx.scale(1, scaleY)
++  ctx.globalAlpha = clamp01(fade * 0.94)
++
++  // Soft parchment silhouette with gently curled top & bottom edges
++  ctx.beginPath()
++  ctx.moveTo(-hw, -hh)
++  ctx.quadraticCurveTo(0, -hh - bend, hw, -hh + bend * 0.35)
++  ctx.quadraticCurveTo(hw + bend * 0.25, 0, hw - bend * 0.2, hh)
++  ctx.quadraticCurveTo(0, hh - bend * 0.85, -hw, hh + bend * 0.2)
++  ctx.quadraticCurveTo(-hw - bend * 0.2, 0, -hw, -hh)
++  ctx.closePath()
++
++  const grad = ctx.createLinearGradient(-hw, -hh, hw, hh)
++  if (toNight) {
++    grad.addColorStop(0, '#fff7e2')
++    grad.addColorStop(0.58, '#e8d4b5')
++    grad.addColorStop(1, '#c8b092')
++    ctx.shadowColor = 'rgba(247, 195, 121, 0.45)'
++    ctx.shadowBlur = 10
++  } else {
++    grad.addColorStop(0, '#fffdf7')
++    grad.addColorStop(0.6, '#faecd5')
++    grad.addColorStop(1, '#ebd2b1')
++    ctx.shadowColor = 'rgba(138, 86, 44, 0.22)'
++    ctx.shadowBlur = 8
++  }
++  ctx.fillStyle = grad
++  ctx.fill()
++
++  ctx.lineWidth = 0.95
++  ctx.strokeStyle = toNight
++    ? 'rgba(255, 224, 166, 0.78)'
++    : 'rgba(148, 102, 64, 0.42)'
++  ctx.stroke()
++
++  // Delicate ink text lines curving along the page
++  if (scaleY > 0.42) {
++    ctx.shadowBlur = 0
++    ctx.lineWidth = 0.75
++    ctx.strokeStyle = toNight
++      ? 'rgba(72, 54, 42, 0.32)'
++      : 'rgba(128, 92, 60, 0.32)'
++    for (let row = -1; row <= 1; row++) {
++      const ly = row * hh * 0.42
++      const len = row === 1 ? hw * 0.45 : hw * 0.68
++      ctx.beginPath()
++      ctx.moveTo(-hw * 0.66, ly)
++      ctx.quadraticCurveTo(0, ly - bend * 0.45, len, ly + bend * 0.15)
++      ctx.stroke()
++    }
++  }
++
++  ctx.restore()
++}
++
++function drawWindRibbon(
++  ctx: CanvasRenderingContext2D,
++  ribbon: WindRibbon,
++  width: number,
++  height: number,
++  progress: number,
++  toNight: boolean
++) {
++  const u = (progress - ribbon.delay) / ribbon.duration
++  if (u <= 0 || u >= 1) return
++
++  const head = easeOutCubic(Math.min(1, u * 1.28))
++  const tail = easeInOutSine(Math.max(0, (u - 0.22) / 0.78))
++  if (head <= tail + 0.01) return
++
++  const x0 = width * 1.08
++  const y0 = height * (0.04 + ribbon.offsetY)
++  const cx = width * (0.52 + ribbon.bend * 0.5)
++  const cy = height * (0.44 + ribbon.offsetY + ribbon.bend)
++  const x1 = -width * 0.08
++  const y1 = height * (0.78 + ribbon.offsetY)
++
++  const pointAt = (t: number) => {
++    const m = 1 - t
++    return {
++      x: m * m * x0 + 2 * m * t * cx + t * t * x1,
++      y: m * m * y0 + 2 * m * t * cy + t * t * y1,
++    }
++  }
++
++  const steps = 22
++  const pStart = pointAt(tail)
++  const pEnd = pointAt(head)
++
++  ctx.save()
++  ctx.beginPath()
++  for (let i = 0; i <= steps; i++) {
++    const t = tail + ((head - tail) * i) / steps
++    const pt = pointAt(t)
++    if (i === 0) ctx.moveTo(pt.x, pt.y)
++    else ctx.lineTo(pt.x, pt.y)
++  }
++
++  const grad = ctx.createLinearGradient(pStart.x, pStart.y, pEnd.x, pEnd.y)
++  if (toNight) {
++    grad.addColorStop(0, 'rgba(255, 224, 166, 0)')
++    grad.addColorStop(0.55, `rgba(247, 198, 128, ${ribbon.alpha})`)
++    grad.addColorStop(1, 'rgba(176, 206, 255, 0)')
++  } else {
++    grad.addColorStop(0, 'rgba(255, 245, 224, 0)')
++    grad.addColorStop(0.55, `rgba(255, 226, 174, ${ribbon.alpha + 0.16})`)
++    grad.addColorStop(1, 'rgba(218, 128, 72, 0)')
++  }
++
++  ctx.lineCap = 'round'
++  ctx.lineWidth = ribbon.width
++  ctx.strokeStyle = grad
++  ctx.stroke()
++  ctx.restore()
++}
++
++export function renderBreezeTransition(
++  ctx: CanvasRenderingContext2D,
++  scene: BreezeScene,
++  width: number,
++  height: number,
++  progress: number
++) {
++  ctx.clearRect(0, 0, width, height)
++  const p = clamp01(progress)
++
++  // 1. Feathered diagonal atmospheric glow riding the breeze front
++  const frontProgress = easeOutCubic(Math.min(1, p / 0.64))
++  const frontAlpha = Math.sin(clamp01(p / 0.72) * Math.PI) * 0.56
++  if (frontAlpha > 0.01) {
++    ctx.save()
++    // Diagonal sweep vector from top-right to bottom-left
++    const shift = frontProgress * 1.35 - 0.18
++    const gx0 = width * (1.1 - shift * 0.85)
++    const gy0 = height * (-0.1 + shift * 0.85)
++    const bandHalf = Math.hypot(width, height) * 0.2
++    const nx = -0.7071
++    const ny = 0.7071
++    const grad = ctx.createLinearGradient(
++      gx0 - nx * bandHalf,
++      gy0 - ny * bandHalf,
++      gx0 + nx * bandHalf,
++      gy0 + ny * bandHalf
++    )
++    if (scene.toNight) {
++      grad.addColorStop(0, 'rgba(16, 27, 48, 0)')
++      grad.addColorStop(0.42, `rgba(29, 49, 86, ${frontAlpha * 0.7})`)
++      grad.addColorStop(0.58, `rgba(247, 195, 121, ${frontAlpha * 0.58})`)
++      grad.addColorStop(1, 'rgba(255, 240, 210, 0)')
++    } else {
++      grad.addColorStop(0, 'rgba(255, 244, 219, 0)')
++      grad.addColorStop(0.44, `rgba(255, 224, 166, ${frontAlpha * 0.72})`)
++      grad.addColorStop(0.62, `rgba(255, 250, 238, ${frontAlpha * 0.62})`)
++      grad.addColorStop(1, 'rgba(255, 250, 238, 0)')
++    }
++    ctx.fillStyle = grad
++    ctx.fillRect(0, 0, width, height)
++    ctx.restore()
++  }
++
++  // 2. Flowing silk breeze streamlines
++  for (const ribbon of scene.ribbons) {
++    drawWindRibbon(ctx, ribbon, width, height, p, scene.toNight)
++  }
++
++  // 3. Hand-drawn 3D fluttering parchment book pages
++  for (const leaf of scene.leaves) {
++    drawPaperLeaf(ctx, leaf, p, scene.toNight)
++  }
++
++  // 4. Signature 4-pointed Bookhouse stars (✦) and drifting motes
++  for (const spark of scene.sparks) {
++    const u = (p - spark.delay) / spark.duration
++    if (u <= 0 || u >= 1) continue
++    const eased = easeOutCubic(u)
++    const envelope = Math.sin(u * Math.PI)
++    const twinkle =
++      0.55 + 0.45 * Math.sin(u * spark.twinkleSpeed + spark.twinklePhase)
++    const alpha = clamp01(envelope * twinkle * (scene.toNight ? 0.95 : 0.85))
++    const x = spark.x + spark.dx * eased
++    const y = spark.y + spark.dy * eased
++    const fill = scene.toNight ? '#fff2c9' : '#fffaf0'
++    const glow = scene.toNight
++      ? 'rgba(247, 195, 121, 0.85)'
++      : 'rgba(232, 152, 74, 0.75)'
++
++    if (spark.diamond) {
++      drawFourPointStar(
++        ctx,
++        x,
++        y,
++        spark.radius * (0.65 + 0.35 * twinkle),
++        alpha,
++        fill,
++        glow
++      )
++    } else {
++      ctx.save()
++      ctx.globalAlpha = alpha * 0.85
++      ctx.fillStyle = scene.toNight ? '#ffd996' : '#ffe3ad'
++      ctx.shadowColor = glow
++      ctx.shadowBlur = 6
++      ctx.beginPath()
++      ctx.arc(x, y, spark.radius, 0, TAU)
++      ctx.fill()
++      ctx.restore()
++    }
++  }
++}
+diff --git a/web/src/features/auth/components/day-night-toggle.tsx b/web/src/features/auth/components/day-night-toggle.tsx
+new file mode 100644
+index 0000000..f048493
+--- /dev/null
++++ b/web/src/features/auth/components/day-night-toggle.tsx
+@@ -0,0 +1,103 @@
++// SPDX-License-Identifier: AGPL-3.0-or-later
++import { Moon, Sun } from 'lucide-react'
++import { useEffect, useRef, useState } from 'react'
++import { useTranslation } from 'react-i18next'
++
++import moonPoster from '@/components/bookhouse/moon.webp'
++import dayArt from '@/components/bookhouse/scene.png'
++import { useTheme } from '@/context/theme-provider'
++
++export type BreezeTriggerPayload = {
++  id: number
++  originX: number
++  originY: number
++  toNight: boolean
++}
++
++type DayNightToggleProps = {
++  onBreezeToggle?: (payload: BreezeTriggerPayload) => void
++}
++
++export function DayNightToggle({ onBreezeToggle }: DayNightToggleProps) {
++  const { t } = useTranslation()
++  const { resolvedTheme, setTheme } = useTheme()
++  const isNight = resolvedTheme === 'dark'
++  const buttonRef = useRef<HTMLButtonElement>(null)
++  const [burstId, setBurstId] = useState(0)
++
++  // Warm the alternate backdrop illustration so the feathered breeze dissolve has no blank frame.
++  useEffect(() => {
++    const img = new Image()
++    img.decoding = 'async'
++    img.src = isNight ? dayArt : moonPoster
++  }, [isNight])
++
++  const handleToggle = () => {
++    const nextTheme = isNight ? 'light' : 'dark'
++    const nextNight = nextTheme === 'dark'
++    const reduced =
++      typeof window !== 'undefined' &&
++      typeof window.matchMedia === 'function' &&
++      window.matchMedia('(prefers-reduced-motion: reduce)').matches
++
++    setTheme(nextTheme)
++
++    if (reduced || typeof window === 'undefined') return
++
++    const rect = buttonRef.current?.getBoundingClientRect()
++    const hasRect = Boolean(rect && rect.width > 0 && rect.height > 0)
++    const originX =
++      hasRect && rect ? rect.left + rect.width / 2 : window.innerWidth - 48
++    const originY = hasRect && rect ? rect.top + rect.height / 2 : 36
++
++    setBurstId((n) => n + 1)
++    onBreezeToggle?.({
++      id: Date.now() + Math.floor(Math.random() * 1000),
++      originX,
++      originY,
++      toNight: nextNight,
++    })
++  }
++
++  return (
++    <button
++      ref={buttonRef}
++      type='button'
++      onClick={handleToggle}
++      aria-label={t('Toggle theme')}
++      aria-pressed={isNight}
++      title={isNight ? t('Light') : t('Dark')}
++      data-slot='auth-day-night-toggle'
++      data-mode={isNight ? 'night' : 'day'}
++      className='bh-celestial-toggle focus-visible:outline-ring relative inline-flex h-10 w-[4.6rem] shrink-0 cursor-pointer items-center rounded-full p-1 transition-all duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95'
++    >
++      {/* Ambient Bookhouse sky details inside the pill track */}
++      <span aria-hidden='true' className='bh-celestial-sky'>
++        <span className='bh-celestial-stars'>
++          <svg viewBox='0 0 24 24' fill='currentColor'>
++            <path d='M12 1C10.5 9.5 9.5 10.5 1 12c8.5 1.5 9.5 2.5 11 11 1.5-8.5 2.5-9.5 11-11-8.5-1.5-9.5-2.5-11-11Z' />
++          </svg>
++          <svg viewBox='0 0 24 24' fill='currentColor'>
++            <path d='M12 1C10.5 9.5 9.5 10.5 1 12c8.5 1.5 9.5 2.5 11 11 1.5-8.5 2.5-9.5 11-11-8.5-1.5-9.5-2.5-11-11Z' />
++          </svg>
++          <i />
++        </span>
++        <span className='bh-celestial-clouds'>
++          <i />
++          <i />
++        </span>
++      </span>
++
++      {/* Sliding Sun / Moon thumb */}
++      <span aria-hidden='true' className='bh-celestial-thumb'>
++        <Sun className='bh-celestial-sun size-4' strokeWidth={2.1} />
++        <Moon className='bh-celestial-moon size-4' strokeWidth={2.1} />
++      </span>
++
++      {/* Wind-chime starlight pulse on click */}
++      {burstId > 0 && (
++        <span key={burstId} aria-hidden='true' className='bh-celestial-burst' />
++      )}
++    </button>
++  )
++}

@@ -23,6 +23,8 @@ web/src/context/theme-provider.tsx
 web/src/features/auth/__tests__/layout.test.tsx
 web/src/features/auth/auth-layout.css
 web/src/features/auth/auth-layout.tsx
+web/src/features/auth/components/breeze-transition.ts
+web/src/features/auth/components/day-night-toggle.tsx
 web/src/features/auth/components/oauth-providers.tsx
 web/src/features/auth/forgot-password/index.tsx
 web/src/features/auth/otp/index.tsx
