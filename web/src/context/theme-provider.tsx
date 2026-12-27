@@ -72,6 +72,18 @@ function resolveTheme(theme: Theme): ResolvedTheme {
   return theme === 'system' ? getSystemTheme() : theme
 }
 
+function syncDocumentTheme(nextResolvedTheme: ResolvedTheme) {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  root.classList.remove('light', 'dark')
+  root.classList.add(nextResolvedTheme)
+  const chromeColor = document.querySelector("meta[name='theme-color']")
+  chromeColor?.setAttribute(
+    'content',
+    nextResolvedTheme === 'dark' ? '#10192b' : '#fbf5eb'
+  )
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = DEFAULT_THEME,
@@ -86,18 +98,11 @@ export function ThemeProvider({
   )
 
   useEffect(() => {
-    const root = window.document.documentElement
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
 
     const applyTheme = () => {
       const nextResolvedTheme = theme === 'system' ? getSystemTheme() : theme
-      root.classList.remove('light', 'dark')
-      root.classList.add(nextResolvedTheme)
-      const chromeColor = document.querySelector("meta[name='theme-color']")
-      chromeColor?.setAttribute(
-        'content',
-        nextResolvedTheme === 'dark' ? '#10192b' : '#fbf5eb'
-      )
+      syncDocumentTheme(nextResolvedTheme)
       setResolvedTheme(nextResolvedTheme)
     }
 
@@ -109,9 +114,12 @@ export function ThemeProvider({
   }, [theme])
 
   const setTheme = useCallback(
-    (theme: Theme) => {
-      writeThemePreference(storageKey, theme)
-      _setTheme(theme)
+    (nextTheme: Theme) => {
+      const nextResolvedTheme = resolveTheme(nextTheme)
+      writeThemePreference(storageKey, nextTheme)
+      syncDocumentTheme(nextResolvedTheme)
+      _setTheme(nextTheme)
+      setResolvedTheme(nextResolvedTheme)
     },
     [storageKey]
   )

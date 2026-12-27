@@ -121,7 +121,7 @@ it('preserves the keyboard path from username through password to account recove
   expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveFocus()
 })
 
-it('switches the decorative scene in place without resetting an in-progress form', async () => {
+it('switches the decorative scene in place with one click without resetting an in-progress form', async () => {
   const user = userEvent.setup()
   await openAuthPage('/sign-up')
   const scene = document.querySelector('[data-bookhouse-scene]')
@@ -130,11 +130,21 @@ it('switches the decorative scene in place without resetting an in-progress form
   expect(scene?.closest('.fixed')).toHaveClass('pointer-events-none')
   const username = screen.getByRole('textbox', { name: 'Username' })
   await user.type(username, 'reader')
-  await user.click(screen.getByRole('button', { name: 'Toggle theme' }))
-  await user.click(await screen.findByRole('menuitemradio', { name: 'Dark' }))
+  const toggle = screen.getByRole('button', { name: 'Toggle theme' })
+  expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await user.click(toggle)
   await waitFor(() =>
     expect(scene).toHaveAttribute('data-bookhouse-scene', 'night')
   )
+  expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('textbox', { name: 'Username' })).toHaveValue(
+    'reader'
+  )
+  await user.click(toggle)
+  await waitFor(() =>
+    expect(scene).toHaveAttribute('data-bookhouse-scene', 'day')
+  )
+  expect(toggle).toHaveAttribute('aria-pressed', 'false')
   expect(screen.getByRole('textbox', { name: 'Username' })).toHaveValue(
     'reader'
   )

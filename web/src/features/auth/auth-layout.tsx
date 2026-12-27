@@ -18,16 +18,28 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
 import { Sparkle } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BookMark } from '@/components/bookhouse/book-mark'
 import { BookhouseScene } from '@/components/bookhouse/bookhouse-scene'
 import { HomeArrow } from '@/components/bookhouse/home-arrow'
-import { ThemeSwitch } from '@/components/theme-switch'
+import moonPoster from '@/components/bookhouse/moon.webp'
+import dayArt from '@/components/bookhouse/scene.png'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTheme } from '@/context/theme-provider'
 import { useSystemConfig } from '@/hooks/use-system-config'
+
+import {
+  BREEZE_DURATION_MS,
+  createBreezeScene,
+  renderBreezeTransition,
+} from './components/breeze-transition'
+import {
+  DayNightToggle,
+  type BreezeTriggerPayload,
+} from './components/day-night-toggle'
 
 import './auth-layout.css'
 
@@ -39,17 +51,87 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const { t } = useTranslation()
   const { systemName, logo, loading } = useSystemConfig()
   const { resolvedTheme } = useTheme()
+  const [breeze, setBreeze] = useState<BreezeTriggerPayload | null>(null)
+  const breezeCanvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    if (!breeze) return
+    const canvas = breezeCanvasRef.current
+    const ctx = canvas?.getContext('2d')
+    let frame = 0
+
+    const doneTimer = window.setTimeout(() => {
+      setBreeze((current) => (current?.id === breeze.id ? null : current))
+    }, BREEZE_DURATION_MS + 40)
+
+    if (!canvas || !ctx) {
+      return () => window.clearTimeout(doneTimer)
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const width = window.innerWidth || 1280
+    const height = window.innerHeight || 800
+    canvas.width = Math.max(1, Math.round(width * dpr))
+    canvas.height = Math.max(1, Math.round(height * dpr))
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+    const scene = createBreezeScene(
+      width,
+      height,
+      breeze.originX,
+      breeze.originY,
+      breeze.toNight,
+      breeze.id
+    )
+    const start = performance.now()
+
+    const tick = (now: number) => {
+      const progress = (now - start) / BREEZE_DURATION_MS
+      renderBreezeTransition(ctx, scene, width, height, progress)
+      if (progress < 1) {
+        frame = requestAnimationFrame(tick)
+      }
+    }
+    frame = requestAnimationFrame(tick)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(doneTimer)
+    }
+  }, [breeze])
+
+  let breezeDirection: 'to-night' | 'to-day' | undefined
+  if (breeze) {
+    breezeDirection = breeze.toNight ? 'to-night' : 'to-day'
+  }
 
   return (
-    <div className='relative isolate bg-(--bh-paper) text-(--bh-ink)'>
+    <div
+      data-breeze-turn={breezeDirection}
+      className='bh-auth-root relative isolate bg-(--bh-paper) text-(--bh-ink) transition-[background-color] duration-500'
+    >
       <div
         aria-hidden='true'
         className='pointer-events-none fixed inset-0 isolate -z-10'
       >
         <BookhouseScene night={resolvedTheme === 'dark'} />
-        <div className='absolute inset-0 bg-[#433020]/15 backdrop-blur-[1.5px] dark:bg-[#00091b]/35' />
+        {/* Feathered diagonal dissolve of the outgoing scene behind the wind gust */}
+        {breeze && (
+          <div
+            key={breeze.id}
+            data-outgoing={breeze.toNight ? 'day' : 'night'}
+            className='bh-backdrop-exit'
+          >
+            <img
+              src={breeze.toNight ? dayArt : moonPoster}
+              alt=''
+              draggable={false}
+            />
+          </div>
+        )}
+        <div className='absolute inset-0 bg-[#433020]/15 backdrop-blur-[1.5px] transition-colors duration-600 dark:bg-[#00091b]/35' />
       </div>
-      <header className='absolute inset-x-0 top-0 flex items-center justify-between gap-3 px-4 py-3 sm:px-[3.35%] sm:py-5'>
+      <header className='absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-4 py-3 sm:px-[3.35%] sm:py-5'>
         <Link
           to='/'
           title={t('Go to home')}
@@ -57,7 +139,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           className='group focus-visible:outline-ring flex min-w-0 items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-3'
         >
           <HomeArrow />
-          <div className='flex min-w-0 items-center gap-2 rounded-full bg-(--bh-glass) py-1.5 ps-1.5 pe-4 shadow-sm'>
+          <div className='flex min-w-0 items-center gap-2 rounded-full bg-(--bh-glass) py-1.5 ps-1.5 pe-4 shadow-sm transition-colors duration-500'>
             {loading ? (
               <>
                 <Skeleton className='size-9 rounded-lg' />
@@ -77,8 +159,8 @@ export function AuthLayout({ children }: AuthLayoutProps) {
             )}
           </div>
         </Link>
-        <div className='flex shrink-0 rounded-full bg-(--bh-glass) p-1 shadow-sm [&_button]:rounded-full'>
-          <ThemeSwitch />
+        <div className='flex shrink-0 items-center'>
+          <DayNightToggle onBreezeToggle={setBreeze} />
         </div>
       </header>
       <main className='flex min-h-dvh flex-col items-center justify-center px-4 py-20 sm:py-24'>
@@ -87,7 +169,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
             <span className='bh-auth-ribbon absolute start-6 top-0 flex h-[46px] w-[22px] justify-center pt-3 sm:start-8'>
               <Sparkle className='size-3 fill-current' />
             </span>
-            <div className='relative mx-auto h-14 w-28 text-(--bh-accent)'>
+            <div className='bh-auth-emblem relative mx-auto h-14 w-28 text-(--bh-accent)'>
               <svg
                 viewBox='0 0 120 66'
                 className='size-full'
@@ -110,6 +192,16 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           </CardContent>
         </Card>
       </main>
+      {/* 60fps Bookhouse breeze canvas: tumbling pages, silk wind lines, and 4-pointed stars */}
+      {breeze && (
+        <canvas
+          key={breeze.id}
+          ref={breezeCanvasRef}
+          aria-hidden='true'
+          data-slot='bookhouse-breeze-canvas'
+          className='pointer-events-none fixed inset-0 z-50 h-full w-full'
+        />
+      )}
     </div>
   )
 }

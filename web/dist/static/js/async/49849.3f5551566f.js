@@ -1,1 +1,0 @@
-"use strict";(self.rspackChunknewapi_web=self.rspackChunknewapi_web||[]).push([[49849],{4985(e,n,t){t.r(n);var r=t(72361),s=t(45064),a=t(92386);function u(){let e=(0,s.S)({from:"/(auth)/reset"});return(0,r.jsx)(a.L,{email:e?.email,token:e?.token})}t.d(n,{component:()=>u})}}]);

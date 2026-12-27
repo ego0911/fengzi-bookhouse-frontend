@@ -12,9 +12,9 @@
 
 | 路径 | 内容 |
 |---|---|
-| `patches/bookhouse.patch` | 官方 rc.52 → V4（59 个前端文件） |
-| `patches/upgrade-v2-to-v4.patch` | 书屋月夜 V2 → V4（11 个文件） |
-| `patches/upgrade-v3-to-v4.patch` | 书屋三花 V3 → V4（7 个文件） |
+| `patches/bookhouse.patch` | 官方 rc.52 → V4（61 个前端文件，含登录页微风翻页昼夜切换） |
+| `patches/upgrade-v2-to-v4.patch` | 书屋月夜 V2 → V4（15 个文件） |
+| `patches/upgrade-v3-to-v4.patch` | 书屋三花 V3 → V4（11 个文件） |
 | `web/` | V4 前端源码 + 已构建 `web/dist/` |
 | `验收/` | 站点专项测试文件 |
 | `check-public.mjs` | 只读公开字段对照工具（Node.js 20+） |
