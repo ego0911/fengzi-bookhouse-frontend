@@ -39,7 +39,7 @@ export function BookhouseHome(props: { isAuthenticated: boolean }) {
     items[0]?.url || status?.server_address,
     window.location.origin
   )
-  const pathStart = endpoint.lastIndexOf('/v1/')
+  const pathStart = endpoint.lastIndexOf('/v1')
   const docs = links.find((item) => item.title === t('Docs') && !item.disabled)
   const pricing = links.find(
     (item) => item.href === '/pricing' && !item.disabled
@@ -88,9 +88,9 @@ export function BookhouseHome(props: { isAuthenticated: boolean }) {
           <div className='bh-endpoint'>
             <span className='bh-method'>POST</span>
             <code dir='ltr' title={endpoint}>
-              {endpoint.slice(0, pathStart)}
+              {pathStart >= 0 ? endpoint.slice(0, pathStart) : endpoint}
               <wbr />
-              {endpoint.slice(pathStart)}
+              {pathStart >= 0 ? endpoint.slice(pathStart) : ''}
             </code>
             <CopyButton
               value={endpoint}

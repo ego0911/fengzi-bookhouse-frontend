@@ -5,21 +5,21 @@ import { chatEndpoint } from '../lib/bookhouse-endpoint'
 
 const origin = 'https://library.example'
 test.each([
-  ['https://api.example', 'https://api.example/v1/chat/completions'],
+  ['https://api.example', 'https://api.example/v1'],
   [
     'https://api.example/proxy/v1/',
-    'https://api.example/proxy/v1/chat/completions',
+    'https://api.example/proxy/v1',
   ],
   [
     'https://api.example/v1/chat/completions/',
-    'https://api.example/v1/chat/completions',
+    'https://api.example/v1',
   ],
   [
     'https://api.example/v1/?ignored=true#other',
-    'https://api.example/v1/chat/completions',
+    'https://api.example/v1',
   ],
 ])(
-  'a configured address %s yields a complete request URL without repeated segments',
+  'a configured address %s yields the API base URL ending in /v1',
   (address, expected) => {
     expect(chatEndpoint(address, origin)).toBe(expected)
   }
@@ -37,5 +37,5 @@ test.each([
 ])(
   'invalid or non-public address %j falls back to the current site',
   (address) =>
-    expect(chatEndpoint(address, origin)).toBe(`${origin}/v1/chat/completions`)
+    expect(chatEndpoint(address, origin)).toBe(`${origin}/v1`)
 )

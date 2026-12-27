@@ -135,7 +135,7 @@ test('the copy control uses the first enabled API endpoint and no secret', async
     within(main).getByRole('button', { name: 'Copy to clipboard' })
   )
   expect(await navigator.clipboard.readText()).toBe(
-    'https://api.example/proxy/v1/chat/completions'
+    'https://api.example/proxy/v1'
   )
 })
 

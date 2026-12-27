@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 export function chatEndpoint(address: unknown, origin: string): string {
-  const fallback = `${origin}/v1/chat/completions`
+  const fallback = `${origin}/v1`
   if (typeof address !== 'string' || !address.trim()) return fallback
   try {
     const url = new URL(address.trim())
@@ -15,11 +15,10 @@ export function chatEndpoint(address: unknown, origin: string): string {
       return fallback
     }
     const path = url.pathname.replace(/\/+$/, '')
-    if (path.endsWith('/v1/chat/completions')) return url.origin + path
-    const ending = path.endsWith('/v1')
-      ? '/chat/completions'
-      : '/v1/chat/completions'
-    return url.origin + path + ending
+    if (path.endsWith('/v1/chat/completions')) {
+      return url.origin + path.slice(0, -'/chat/completions'.length)
+    }
+    return url.origin + path + (path.endsWith('/v1') ? '' : '/v1')
   } catch {
     return fallback
   }
